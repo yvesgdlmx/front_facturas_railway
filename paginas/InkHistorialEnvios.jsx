@@ -6,7 +6,6 @@ import Descarga from '../components/Descarga';
 import TablaEnvios from '../components/tables/TablaEnvios';
 import PdfEnvio from '../components/pdf_components/PdfEnvio';
 
-const categoria = tipo => tipo === 'TMEC' ? 'T-MEC' : 'NO T-MEC';
 const fecha = new Intl.DateTimeFormat('es-MX', { dateStyle: 'long' });
 const hora = new Intl.DateTimeFormat('es-MX', { timeStyle: 'medium', hour12: false });
 
@@ -37,13 +36,13 @@ const InkHistorialEnvios = () => {
   }, [id, pagina, buscar, intento]);
 
   const [copia, setCopia] = useState('');
-  const documento = useMemo(() => datos?.trabajos && <PdfEnvio envio={datos} />, [datos]);
-  const copiarGuia = async () => {
+  const documento = useMemo(() => datos?.secciones && <PdfEnvio envio={datos} />, [datos]);
+  const copiarGuia = async guia => {
     try {
-      await navigator.clipboard.writeText(datos.guia);
-      setCopia('Copiada');
+      await navigator.clipboard.writeText(guia);
+      setCopia({ guia, mensaje: 'Copiada' });
     } catch {
-      setCopia('Selecciona la guía y cópiala manualmente.');
+      setCopia({ guia, mensaje: 'Copia la guía manualmente.' });
     }
   };
   const [correo, setCorreo] = useState(null);
@@ -72,7 +71,7 @@ const InkHistorialEnvios = () => {
         <div className="titulo-envio">
           <h1>Envío #{id}</h1>
           {datos && <>
-            <span className={'tipo-' + datos.tipo}>{categoria(datos.tipo)}</span>
+            <span className="tipo-TMEC">Total de trabajos · {datos.cantidad}</span>
             <div className="acciones acciones-envio">
               <button className="descarga" disabled={enviando} onClick={() => setCorreo({ estado: 'confirmar' })}>
                 <FiMail />Enviar por correo
@@ -102,16 +101,18 @@ const InkHistorialEnvios = () => {
             </div>}
           </div>}
           <dl className="ficha-envio">
-            <div>
-              <dt>Número de guía</dt>
-              <dd>
-                <strong>{datos.guia}</strong>
-                <button onClick={copiarGuia} title="Copiar guía" aria-label="Copiar guía">
-                  {copia === 'Copiada' ? <FiCheck /> : <FiCopy />}
-                </button>
-              </dd>
-              {copia && <dd role="status">{copia}</dd>}
-            </div>
+            {datos.secciones.map(({ tipo, nombre, guia, cantidad }) => (
+              <div key={tipo}>
+                <dt>{nombre} · {cantidad} {cantidad === 1 ? 'trabajo' : 'trabajos'}</dt>
+                <dd>{guia ? <>
+                  <strong>{guia}</strong>
+                  <button onClick={() => copiarGuia(guia)} title="Copiar guía" aria-label={'Copiar guía de ' + nombre}>
+                    {copia.guia === guia && copia.mensaje === 'Copiada' ? <FiCheck /> : <FiCopy />}
+                  </button>
+                </> : 'Sin guía'}</dd>
+                {copia.guia === guia && <dd role="status">{copia.mensaje}</dd>}
+              </div>
+            ))}
             <div>
               <dt>Fecha de envío</dt>
               <dd>{fecha.format(new Date(datos.fecha_envio))}</dd>
@@ -122,7 +123,7 @@ const InkHistorialEnvios = () => {
               <dd>{datos.operador.nombre}</dd>
             </div>
           </dl>
-          <TablaEnvios datos={datos} buscar={buscar} />
+          {datos.secciones.map(item => <TablaEnvios key={item.tipo} datos={item} buscar={buscar} />)}
         </> : datos.total ? <>
           <TablaEnvios datos={datos} abrir={abrir} />
           <div className="paginacion-envios">

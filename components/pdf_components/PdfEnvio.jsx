@@ -13,17 +13,26 @@ const PdfEnvio = ({ envio }) => (
   <Document>
     <Page size="LETTER" style={estilos.pagina}>
       <Text style={estilos.titulo}>SATX LAB · Envío #{envio.id}</Text>
-      <Text>{envio.tipo === 'TMEC' ? 'T-MEC' : 'NO T-MEC'}   |   {envio.trabajos.length} trabajos   |   {new Date(envio.fecha_envio).toLocaleString('es-MX')}</Text>
+      <Text>Total de trabajos: {envio.cantidad}   |   {new Date(envio.fecha_envio).toLocaleString('es-MX')}</Text>
       <Text style={{marginTop: 7}}>Operador: {envio.operador.nombre}</Text>
-      <Text style={estilos.guia}>Guía: {envio.guia.match(/.{1,42}/g).join('\n')}</Text>
-      <View fixed style={[estilos.fila, {fontFamily: 'Helvetica-Bold'}]}>
-        <Text style={{width:'10%'}}>#</Text><Text style={{width:'55%'}}>Trabajo</Text><Text>Fecha de escaneo</Text>
-      </View>
-      {envio.trabajos.map((item, i) => (
-        <View wrap={false} style={estilos.fila} key={item.id}>
-          <Text style={{width:'10%'}}>{i + 1}</Text>
-          <Text style={{width:'55%'}}>{item.trabajo.match(/.{1,40}/g).join('\n')}</Text>
-          <Text>{new Date(item.fecha_escaneo).toLocaleString('es-MX')}</Text>
+      {envio.secciones.map(seccion => (
+        <View key={seccion.tipo}>
+          <View wrap={false} minPresenceAhead={seccion.cantidad ? 45 : 0}>
+            <View style={estilos.guia}>
+              <Text style={{ fontFamily: 'Helvetica-Bold' }}>{seccion.nombre}   |   Trabajos: {seccion.cantidad}</Text>
+              <Text style={{ marginTop: 5 }}>{seccion.guia ? 'Guía: ' + seccion.guia.match(/.{1,42}/g).join('\n') : 'Sin trabajos · Sin guía'}</Text>
+            </View>
+            {seccion.cantidad > 0 && <View style={[estilos.fila, { fontFamily: 'Helvetica-Bold' }]}>
+              <Text style={{width:'10%'}}>#</Text><Text style={{width:'55%'}}>Trabajo</Text><Text>Fecha de escaneo</Text>
+            </View>}
+          </View>
+          {seccion.trabajos.map((item, i) => (
+            <View wrap={false} style={estilos.fila} key={item.id}>
+              <Text style={{width:'10%'}}>{i + 1}</Text>
+              <Text style={{width:'55%'}}>{item.trabajo.match(/.{1,40}/g).join('\n')}</Text>
+              <Text>{new Date(item.fecha_escaneo).toLocaleString('es-MX')}</Text>
+            </View>
+          ))}
         </View>
       ))}
       <Text fixed style={estilos.pie} render={({ pageNumber, totalPages }) => 'Envío #' + envio.id + '   ·   ' + pageNumber + ' / ' + totalPages} />
@@ -32,8 +41,8 @@ const PdfEnvio = ({ envio }) => (
 );
 PdfEnvio.propTypes = {
   envio: PropTypes.shape({
-    id: PropTypes.number, tipo: PropTypes.string, guia: PropTypes.string, fecha_envio: PropTypes.string,
-    trabajos: PropTypes.array, operador: PropTypes.shape({ nombre: PropTypes.string })
+    id: PropTypes.number, cantidad: PropTypes.number, fecha_envio: PropTypes.string,
+    secciones: PropTypes.array, operador: PropTypes.shape({ nombre: PropTypes.string })
   }).isRequired
 };
 export default PdfEnvio;

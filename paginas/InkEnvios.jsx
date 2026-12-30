@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FiArchive, FiCheckCircle, FiAlertCircle, FiRefreshCw } from 'react-icons/fi';
+import { FiSend, FiArchive, FiCheckCircle, FiAlertCircle, FiRefreshCw } from 'react-icons/fi';
 import { PiBarcode } from 'react-icons/pi';
 import clienteAxios from '../config/clienteAxios';
 import CharolaEnvio from '../components/listas/CharolaEnvio';
@@ -24,6 +24,10 @@ const InkEnvios = () => {
   const datos = useRef({});
   const disponible = !cargando && !!charolas.TMEC;
   const ocupada = pendientes > 0;
+  const cajas = Object.values(charolas);
+  const total = cajas.reduce((suma, caja) => suma + caja.trabajos.length, 0);
+  const faltantes = cajas.filter(caja => caja.trabajos.length && !caja.guia).map(caja => categorias[caja.tipo]);
+  const listo = total > 0 && !faltantes.length && !ocupada && !capturaGuia;
 
   useEffect(() => {
     const control = new AbortController();
@@ -83,8 +87,8 @@ const InkEnvios = () => {
     procesando.current = true;
     while (cola.current.length) {
       const lectura = cola.current.shift();
-      const actual = datos.current[lectura.tipo];
-      const { id, revision, trabajos, guia } = actual;
+      const actual = datos.current[lectura.tipo] ?? vacia;
+      const { id, revision, trabajos } = actual;
       const ruta = '/envios/' + id;
       let siguiente;
       try {
@@ -92,7 +96,7 @@ const InkEnvios = () => {
           const { data } = await clienteAxios.post('/envios/trabajos', {
             tipo: lectura.tipo, trabajo: lectura.codigo, id, revision
           });
-          siguiente = { ...actual, id: data.id, revision: data.revision, trabajos: [...trabajos, data.detalle] };
+          siguiente = { ...actual, tipo: lectura.tipo, id: data.id, revision: data.revision, trabajos: [...trabajos, data.detalle] };
           notificar('Trabajo ' + lectura.codigo + ' agregado a ' + categorias[lectura.tipo] + '.');
         } else if (lectura.accion === 'retirar') {
           const { data } = await clienteAxios.delete(ruta + '/trabajos/' + lectura.codigo, { data: { revision } });
@@ -104,13 +108,18 @@ const InkEnvios = () => {
           setCapturaGuia(false);
           notificar(data.guia ? 'Guía asignada. Revisa la lista antes de guardar.' : 'Guía retirada.');
         } else {
-          const { data } = await clienteAxios.post(ruta + '/guardar', { revision, guia });
-          siguiente = vacia;
+          const charolas = {};
+          for (const [tipo, caja] of Object.entries(datos.current)) {
+            charolas[tipo] = { id: caja.id, revision: caja.revision, guia: caja.guia };
+          }
+          const { data } = await clienteAxios.post('/envios/guardar', { charolas });
+          datos.current = Object.fromEntries(Object.entries(datos.current).map(([tipo, caja]) =>
+            [tipo, caja.trabajos.length ? vacia : caja]));
           setActiva('');
           setCapturaGuia(false);
-          notificar('Envío #' + data.id + ' guardado · ' + categorias[data.tipo] + ' · Guía ' + data.guia);
+          notificar('Envío #' + data.id + ' guardado · Total de trabajos: ' + data.cantidad);
         }
-        datos.current = { ...datos.current, [lectura.tipo]: siguiente };
+        if (siguiente) datos.current = { ...datos.current, [lectura.tipo]: siguiente };
         setCharolas(datos.current);
       } catch (error) {
         const sinProcesar = cola.current.map(item => item.codigo).join(', ');
@@ -122,6 +131,14 @@ const InkEnvios = () => {
     }
     procesando.current = false;
     setBloqueado(false);
+  };
+
+  const estado = !total ? 'Agrega trabajos a una o ambas cajas.' :
+    faltantes.length ? 'Guía pendiente en ' + faltantes.join(' y ') :
+      cajas.some(caja => !caja.trabajos.length) ? 'La caja vacía se incluirá sin guía.' : 'Ambas guías están listas.';
+  const guardar = () => {
+    if (!listo) return notificar(ocupada ? 'Espera a que terminen las lecturas.' : estado, true);
+    registrar(null, 'guardar');
   };
 
   const leer = e => {
@@ -138,13 +155,13 @@ const InkEnvios = () => {
       elegir(comando === 'TMEC' ? 'TMEC' : 'NO_TMEC');
       return;
     }
+    if (!capturaGuia && comando === 'GUARDAR') return guardar();
     if (!activa) return notificar('Selecciona T-MEC o NO T-MEC antes de escanear.', true);
     const actual = charolas[activa];
     if (capturaGuia) {
       registrar(activa, 'guia', codigo);
     } else if (actual.guia) {
-      if (comando === 'GUARDAR' && !ocupada) registrar(activa, 'guardar');
-      else notificar('Ya hay una guía. Guarda el envío o quita la guía para agregar trabajos.', true);
+      notificar('Ya hay una guía. Guarda el envío o quita la guía para agregar trabajos.', true);
     } else if (comando === 'GUIA' && (actual.trabajos.length || ocupada)) {
       elegir(activa, true);
     } else if (/^\d{1,50}$/.test(codigo)) {
@@ -164,7 +181,7 @@ const InkEnvios = () => {
 
   const lista = charolas[activa];
   const indicacion = !activa ? 'Elige una charola' : capturaGuia ? 'Escanea la guía' :
-    lista?.guia ? 'Revisa y guarda el envío' : 'Escanea un trabajo';
+    lista?.guia ? 'Guía asignada' : 'Escanea un trabajo';
   return (
     <div className="reporte envios">
       <div className="encabezado">
@@ -176,7 +193,7 @@ const InkEnvios = () => {
         <div>
           <PiBarcode />
           <input id="codigo" ref={entrada} autoComplete="off" disabled={!disponible} readOnly={bloqueado}
-            placeholder={capturaGuia ? 'Número de guía' : lista?.guia ? 'Escanea GUARDAR o usa el botón de la charola' : 'Escanea o escribe el código y presiona Enter'}
+            placeholder={capturaGuia ? 'Número de guía' : lista?.guia ? 'Cambia de caja o escanea GUARDAR' : 'Escanea o escribe el código y presiona Enter'}
             onKeyDown={e => { if (e.key === 'Enter' || (e.key === 'Tab' && e.currentTarget.value)) leer(e); }} />
           <button disabled={!disponible || bloqueado || !activa || !!lista?.guia || (ocupada && capturaGuia)}>
             {capturaGuia ? 'Asignar guía' : 'Agregar'}
@@ -197,13 +214,19 @@ const InkEnvios = () => {
           <CharolaEnvio key={tipo} nombre={nombre} charola={charolas[tipo]} activa={tipo === activa}
             capturando={tipo === activa && capturaGuia} ocupada={ocupada} elegir={() => elegir(tipo)}
             pedirGuia={() => elegir(tipo, !(tipo === activa && capturaGuia))}
-            retirar={trabajo => retirar(tipo, trabajo)} guardar={() => registrar(tipo, 'guardar')} />
+            retirar={trabajo => retirar(tipo, trabajo)} />
         ))}
+      </div>}
+      {disponible && <div className="cierre-envio">
+        <div><strong>Total del envío · {total} {total === 1 ? 'trabajo' : 'trabajos'}</strong>
+          <p>{estado}</p>
+        </div>
+        <button className="guardar-envio" disabled={!listo} onClick={guardar}><FiSend />Guardar envío</button>
       </div>}
       <details className="ayuda-lector">
         <summary>Cómo usar el escáner USB</summary>
         <p>Selecciona una charola y escanea cada trabajo con el cursor en el lector. Usa Enter o Tab al final de cada código.</p>
-        <p>También puedes escanear los comandos TMEC o NO-TMEC para elegir la charola, GUIA antes de la guía y GUARDAR para confirmar. Espera la confirmación de cada paso.</p>
+        <p>También puedes escanear los comandos TMEC o NO-TMEC para elegir la charola, GUIA antes de cada guía y GUARDAR una sola vez para cerrar el envío completo. Espera la confirmación de cada paso.</p>
       </details>
     </div>
   );

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="SATX LAB">
+  <rect width="100" height="100" rx="20" fill="white"/>
+  <g fill="#ff0905" transform="translate(12 -1) scale(1.32)"><g transform="rotate(-20 29 20)">
+      <path fill-rule="evenodd" d="M5 17q8-1 18 0c3 .2 4 1.3 6 1.3s3-1.1 6-1.3q10-1 18 0v4l-2 1q-2 11-11 11c-6 0-9-4-10-10q-1-3-2 0c-1 6-4 10-10 10q-9 0-11-11l-2-1zm5 3q-1 2 1 6c3 7 12 6 14-3q1-4-4-4-8-.5-11 1zm38 0q-3-1.5-11-1-5 0-4 4c2 9 11 10 14 3q2-4 1-6z"/>
+      <path stroke="white" stroke-width=".8" d="M6.4 19H8m42 0h1.6"/>
+    </g></g>
+  <g transform="translate(-38 42) scale(1.04)">
+    <g id="sidebar" fill="#091f3b">
+    <path d="M52 16.5h18L67 20H52zm-1 5.7h8.5c6.7 0 6.1 9.1-.6 9.1H44.7l3.6-3.4H59c1.7 0 1.9-2.3.1-2.3H50z"/>
+    <path d="M62.5 31.3 73 17.7q1.7-2.2 3.6 0l10.7 13.6H71l2.7-3.5h5.6l-4.5-5.9-7.1 9.4z"/>
+    <path d="M82 16.5h19.5L98.4 20h-6.2v11.3h-4.5V20h-8.4zM103 16.5h5.6l13 14.8H116zm1.4 8.1 2.8 3.1-3.6 3.6H98z"/>
+  </g>
+    <g fill="#ff0905">
+      <path d="M52.6 9.2h75L115 22.5l-3.1-3.6 6.2-6.3H54zM44 35.1h45.6V38H41z"/>
+      <path d="M92 32.9h2v5.2h6V40h-8zm8 7.1 5.3-7.1h2.2l5.6 7.1h-8l1.4-1.8h2.5l-2.6-3.3-3.9 5.1zm14-7.1h6.1q4 .1 2 3.4 2.5 3.7-2 3.7H114v-4.2h6q1-1.2-.4-1.2H114zm2 4.3v1.2h4q1.5-.6 0-1.2z" fill-rule="evenodd"/>
+    </g>
+  </g>
+</svg>

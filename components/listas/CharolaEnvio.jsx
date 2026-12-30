@@ -1,8 +1,8 @@
 import PropTypes from 'prop-types';
-import { FiCheck, FiX, FiSend, FiLock } from 'react-icons/fi';
+import { FiCheck, FiX, FiLock } from 'react-icons/fi';
 import { PiBarcode } from 'react-icons/pi';
 
-const CharolaEnvio = ({ nombre, charola, activa, capturando, ocupada, elegir, pedirGuia, retirar, guardar }) => {
+const CharolaEnvio = ({ nombre, charola, activa, capturando, ocupada, elegir, pedirGuia, retirar }) => {
   const { trabajos, guia } = charola;
   return (
     <section className={'charola' + (activa ? ' seleccionada' : '')}>
@@ -43,14 +43,10 @@ const CharolaEnvio = ({ nombre, charola, activa, capturando, ocupada, elegir, pe
           </ol>}
       </div>
       <div className="acciones-charola">
-        {guia ? <>
-          <div className="guia-asignada"><div>Guía<strong>{guia}</strong></div>
+        {guia ? <div className="guia-asignada"><div>Guía<strong>{guia}</strong></div>
             <button type="button" disabled={ocupada} onClick={() => retirar(null)}>Quitar guía</button>
           </div>
-          <button type="button" className="guardar-envio" disabled={ocupada} onClick={guardar}>
-            <FiSend />Guardar envío {nombre}
-          </button>
-        </> : <button type="button" disabled={ocupada || !trabajos.length} onClick={pedirGuia}>
+        : <button type="button" disabled={ocupada || !trabajos.length} onClick={pedirGuia}>
           {!capturando && <PiBarcode />}
           {capturando ? 'Volver a trabajos' : 'Escanear guía de ' + nombre}
         </button>}
@@ -64,7 +60,7 @@ CharolaEnvio.propTypes = {
   charola: PropTypes.shape({ trabajos: PropTypes.array.isRequired, guia: PropTypes.string }).isRequired,
   activa: PropTypes.bool.isRequired, capturando: PropTypes.bool.isRequired, ocupada: PropTypes.bool.isRequired,
   elegir: PropTypes.func.isRequired, pedirGuia: PropTypes.func.isRequired,
-  retirar: PropTypes.func.isRequired, guardar: PropTypes.func.isRequired
+  retirar: PropTypes.func.isRequired
 };
 
 export default CharolaEnvio;

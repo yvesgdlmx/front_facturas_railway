@@ -426,16 +426,21 @@ table :is(th,td) {text-align:center;vertical-align:middle}
 .acciones-charola svg {font-size:19px}
 .charolas+.ayuda-lector {margin-top:6px}
 .acciones-charola>button {width:100%;justify-content:center;background:var(--tinte);color:var(--acento)}
-.acciones-charola .guardar-envio {background:var(--acento);color:white}
+.cierre-envio {display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:18px 22px;border:1px solid var(--borde-tabla);background:#f5f8fc;border-radius:14px}
+.cierre-envio p {color:#536682;font-size:14px;margin-top:3px}
+.guardar-envio {display:flex;align-items:center;justify-content:center;gap:9px;border-radius:9px;padding:12px 22px;background:var(--verde);color:white;font-weight:600}
+.guardar-envio:enabled:hover {filter:brightness(1.2)}
+.guardar-envio:disabled {opacity:.5;cursor:not-allowed}
 .acciones-charola>button:enabled:hover,.lector button:enabled:hover {filter:brightness(.93)}
-.guia-asignada {margin-bottom:12px}
 .guia-asignada strong {display:block}
 .guia-asignada button {flex-shrink:0}
 .ayuda-lector {font-size:14px;line-height:1.7}
 .ayuda-lector summary {cursor:pointer;font-weight:600;margin-bottom:6px}
 .filtro-envios {flex-wrap:wrap}
 .filtro-envios .buscar {width:min(340px,100%);background:#fff;border:1px solid #d3dce7}
-.historial td:nth-child(4) {max-width:260px;white-space:normal;overflow-wrap:anywhere}
+.historial td b {display:none}
+.historial small {display:block;color:#607189}
+.historial td:is(:nth-child(3),:nth-child(4)) {max-width:260px;white-space:normal;overflow-wrap:anywhere}
 .envios .encontrado td {background:#e8f6f2}
 @media(max-width:1000px) {
   .elegir-charola {padding:14px 10px;gap:6px}
@@ -459,12 +464,12 @@ table :is(th,td) {text-align:center;vertical-align:middle}
   .historial tr {display:grid;grid-template-columns:1fr auto;gap:8px;padding:16px}
   .historial tr+tr {border-top:1px solid var(--borde-tabla)}
   .historial.tabla tbody tr td {text-align:left;white-space:normal;padding:0;border:none;max-width:none;overflow-wrap:anywhere}
-  .historial td:nth-child(3) {grid-area:1/2}
-  .historial td:nth-child(2),.historial td:nth-child(4),.historial td:nth-child(6) {grid-column:1/-1}
-  .historial td:nth-child(4)::before {content:"Guía "}
+  .guardar-envio {width:100%}
+  .historial td b {display:inline;font-weight:600}
+  .historial td:not(:first-child,:last-child) {grid-column:1/-1}
   .historial td:nth-child(5)::before {content:"Trabajos · "}
   .historial td:nth-child(6)::before {content:"Operador · "}
-  .historial td:last-child {grid-area:4/2}
+  .historial td:last-child {grid-area:1/2}
 }
 
 /* Detalle de envío */
@@ -487,9 +492,9 @@ table :is(th,td) {text-align:center;vertical-align:middle}
   border-radius:15px;border:1px solid var(--borde-tabla);overflow:hidden;
   box-shadow:0 3px 10px #203d6406;background:white
 }
-.ficha-envio {display:grid;grid-template-columns:1.45fr 1fr 1fr}
+.ficha-envio {display:grid;grid-template-columns:1.3fr 1.3fr 1fr 1fr}
 .ficha-envio>div {padding:22px clamp(16px,2vw,34px);min-width:0;overflow-wrap:anywhere}
-.ficha-envio>div:first-child {background:linear-gradient(110deg,#eaf6f3,#f5faf9)}
+.ficha-envio>div:nth-child(-n+2) {background:linear-gradient(110deg,#eaf6f3,#f5faf9)}
 .ficha-envio>div:last-child {border-left:1px solid var(--borde-tabla)}
 .ficha-envio dt {font-size:13px;font-weight:500;margin-bottom:7px;color:#607189}
 .ficha-envio dd:first-of-type {color:#31435c;font-weight:600;font-size:16px}
@@ -513,7 +518,7 @@ table :is(th,td) {text-align:center;vertical-align:middle}
 @media(max-width:850px) {
   .ficha-envio {grid-template-columns:1fr 1fr}
   .ficha-envio>div {padding:15px}
-  .ficha-envio>div:first-child {grid-column:1/-1}
+  .ficha-envio>div:nth-child(-n+2) {grid-column:1/-1}
   .ficha-envio dd:first-of-type {font-size:14px}
   .trabajos-envio .tabla :is(th,td) {padding:11px 10px;font-size:14px}
 }
