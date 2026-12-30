@@ -1,18 +1,21 @@
-import React, { useState, useEffect } from 'react';
-import { PDFDownloadLink } from '@react-pdf/renderer';
-import { FaDownload, FaSpinner } from 'react-icons/fa';
+import { useState, useEffect } from 'react';
+import Descarga from '../components/Descarga';
+import Periodo from '../components/Periodo';
 import clienteAxios from '../config/clienteAxios';
 import TablaConsumoMaterial from '../components/tables/TablaConsumoMaterial';
 import PdfConsumoMaterial from '../components/pdf_components/PdfConsumoMaterial';
 
 const InkConsumoMaterial = () => {
+  const [fallo, setFallo] = useState(false);
+  const [intento, reintentar] = useState(0);
+  const [cargando, setCargando] = useState(true);
   // Estados locales: se calcula el mes anterior al actual por defecto
   const [mes, setMes] = useState(() => {
     const fechaActual = new Date();
     const mesAnterior = fechaActual.getMonth();
     return (mesAnterior + 1).toString().padStart(2, '0');
   });
-  
+
   const [ano, setAno] = useState(() => {
     const fechaActual = new Date();
     let anoAnterior = fechaActual.getFullYear();
@@ -28,7 +31,7 @@ const InkConsumoMaterial = () => {
   const [columnaBusqueda, setColumnaBusqueda] = useState("material");
   const [paginaActual, setPaginaActual] = useState(1);
   const registrosPorPagina = 20;
-  const [cargando, setCargando] = useState(false);
+
 
   // Mapeo de columnas para la búsqueda
   const mapeoColumnas = {
@@ -63,31 +66,37 @@ const InkConsumoMaterial = () => {
   };
 
   // Función para obtener registros del consumo de material
-  const obtenerRegistros = async () => {
-    setCargando(true);
-    try {
-      const { data } = await clienteAxios(`/consumo-material/get-month/${mes}/${ano}`);
-      setRegistros(data);
-      setDatosPdf(data);
-    } catch (error) {
-      console.error('Error al obtener registros:', error);
-      setRegistros([]);
-    } finally {
-      setCargando(false);
-    }
-  };
-
   useEffect(() => {
-    obtenerRegistros();
-  }, [mes, ano]);
+    const obtenerRegistros = async (control) => {
+      try {
+        const { data } = await clienteAxios(`/consumo-material/get-month/${mes}/${ano}`, { signal: control.signal });
+        if (control.signal.aborted) return;
+        setRegistros(data);
+        setDatosPdf(data);
+      } catch (error) {
+        if (control.signal.aborted) return;
+        setFallo(true);
+        console.error('Error al obtener registros:', error);
+      } finally {
+        if (!control.signal.aborted) setCargando(false);
+      }
+    };
+    const control = new AbortController();
+    setFallo(false);
+    setCargando(true);
+    setRegistros([]);
+    setDatosPdf([]);
+    obtenerRegistros(control);
+    return () => control.abort();
+  }, [mes, ano, intento]);
 
   // Filtrado de registros según el texto de búsqueda y la columna seleccionada
   const registrosFiltrados = registros.filter((registro) => {
     const columnaSeleccionada = mapeoColumnas[columnaBusqueda];
     const valorColumna = registro[columnaSeleccionada];
-    
+
     if (valorColumna === null || valorColumna === undefined) return false;
-    
+
     return valorColumna.toString().toLowerCase().includes(textoBusqueda.toLowerCase());
   });
 
@@ -102,48 +111,22 @@ const InkConsumoMaterial = () => {
     setPaginaActual(nuevaPagina);
   };
 
-  // Nombres de meses
-  const monthNames = [
-    'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-    'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
-  ];
 
-  const nombreMes = monthNames[parseInt(mes, 10) - 1];
 
   return (
-    <div className="space-y-6">
-      {/* Encabezado y botón de descarga PDF */}
-      <div className="flex flex-col items-center justify-center bg-white py-6 shadow-sm rounded border-b border-gray-300">
-        <h1 className="text-3xl font-bold mb-2 text-gray-500 uppercase">CONSUMO DE MATERIAL</h1>
-        <p className="text-sm text-gray-500 mb-4">
-          Mostrando información del mes de {nombreMes} {ano}
-        </p>
-        <PDFDownloadLink
-          document={<PdfConsumoMaterial data={datosPdf} mes={mes} ano={ano} />}
-          fileName={`consumo_material_${mes}_${ano}.pdf`}
-          className="flex items-center"
-        >
-          {({ loading }) =>
-            loading ? (
-              <button
-                disabled
-                className="flex items-center bg-gray-400 text-white px-4 py-1 rounded cursor-not-allowed"
-              >
-                <FaSpinner className="animate-spin mr-2" />
-                <span>Espere...</span>
-              </button>
-            ) : (
-              <button
-                className="flex items-center bg-blue-500 text-white px-4 py-1.5 rounded hover:bg-white hover:text-gray-600 focus:outline-none transition duration-500"
-              >
-                <FaDownload className="mr-2" />
-                Descargar PDF
-              </button>
-            )
-          }
-        </PDFDownloadLink>
+    <div className="reporte">
+      <div className="encabezado">
+        <h1>Consumo de material</h1>
+        <Periodo mes={mes} ano={ano} onMesChange={manejarCambioMes} onAnoChange={manejarCambioAno} />
       </div>
-
+      {fallo && <p role="alert">No se pudo cargar el período. Revisa la conexión y <button onClick={() => reintentar(n => n + 1)}>vuelve a intentarlo</button>.</p>}
+      <div className="encabezado">
+        <h2>Consumos</h2>
+        <div className="acciones">
+          <Descarga documento={<PdfConsumoMaterial data={datosPdf} mes={mes} ano={ano} />} archivo={`consumo_material_${mes}_${ano}.pdf`}
+            disponible={!cargando && !fallo && datosPdf?.length > 0} texto="Descargar PDF" />
+        </div>
+      </div>
       <TablaConsumoMaterial
         mes={mes}
         onMesChange={manejarCambioMes}
@@ -153,6 +136,7 @@ const InkConsumoMaterial = () => {
         onBusquedaChange={manejarCambioBusqueda}
         columnaBusqueda={columnaBusqueda}
         onColumnaBusquedaChange={manejarCambioColumnaBusqueda}
+        fallo={fallo}
         cargando={cargando}
         registrosActuales={registrosActuales}
         totalRegistros={totalRegistros}

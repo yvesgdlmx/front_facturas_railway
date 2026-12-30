@@ -1,4 +1,6 @@
-import React from 'react';
+import { formatoImporte } from '../formatoImporte';
+import { propiedadesResultados } from '../propiedades';
+import Filtros from '../Filtros';
 import { FaAngleDoubleLeft, FaAngleDoubleRight, FaChevronLeft, FaChevronRight, FaSpinner } from 'react-icons/fa';
 const TablaFacturas = ({
   mes,
@@ -9,7 +11,8 @@ const TablaFacturas = ({
   onBusquedaChange,
   columnaBusqueda,
   onColumnaBusquedaChange,
-  cargando, 
+  fallo,
+  cargando,
   registrosActuales,
   totalRegistros,
   indicePrimerRegistro,
@@ -28,6 +31,7 @@ const TablaFacturas = ({
       botones.push(
         <button
           key="first"
+          aria-label="Primera página"
           onClick={() => paginar(1)}
           className="px-3 py-1 border border-gray-300 rounded text-sm transition duration-500 hover:bg-blue-500 hover:text-white"
         >
@@ -39,6 +43,7 @@ const TablaFacturas = ({
     botones.push(
       <button
         key="prev"
+          aria-label="Página anterior"
         onClick={() => paginar(paginaActual - 1)}
         className={`px-3 py-1 border border-gray-300 rounded text-sm transition duration-500 ${
           paginaActual === 1 ? "opacity-50 cursor-not-allowed" : "hover:bg-blue-500 hover:text-white"
@@ -80,6 +85,7 @@ const TablaFacturas = ({
     botones.push(
       <button
         key="next"
+          aria-label="Página siguiente"
         onClick={() => paginar(paginaActual + 1)}
         className={`px-3 py-1 border border-gray-300 rounded text-sm transition duration-500 ${
           paginaActual >= totalPaginas ? "opacity-50 cursor-not-allowed" : "hover:bg-blue-500 hover:text-white"
@@ -94,6 +100,7 @@ const TablaFacturas = ({
       botones.push(
         <button
           key="last"
+          aria-label="Última página"
           onClick={() => paginar(totalPaginas)}
           className="px-3 py-1 border border-gray-300 rounded text-sm transition duration-500 hover:bg-blue-500 hover:text-white"
         >
@@ -104,91 +111,27 @@ const TablaFacturas = ({
     return botones;
   };
   return (
-    <div className="bg-white py-5 px-14 rounded overflow-x-auto" style={{ minHeight: '300px' }}>
-      {/* Sección de selectores: Mes, búsqueda y columna de búsqueda */}
-      <div className="mb-4 flex items-center justify-between">
-        {/* Selector de año y mes */}
-        <div className="flex items-center space-x-2">
-          <label htmlFor="ano" className="text-sm text-gray-600">Año:</label>
-          <select
-            id="ano"
-            value={ano}
-            onChange={onAnoChange}
-            className="bg-gray-50 text-gray-600 text-sm rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 p-1.5"
-          >
-            <option value="2023">2023</option>
-            <option value="2024">2024</option>
-            <option value="2025">2025</option>
-            <option value="2026">2026</option>
-            <option value="2027">2027</option>
-          </select>
-          <label htmlFor="mes" className="text-sm text-gray-600">Mes:</label>
-          <select
-            id="mes"
-            value={mes}
-            onChange={onMesChange}
-            className="bg-gray-50 text-gray-600 text-sm rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 p-1.5"
-          >
-            <option value="01">Enero</option>
-            <option value="02">Febrero</option>
-            <option value="03">Marzo</option>
-            <option value="04">Abril</option>
-            <option value="05">Mayo</option>
-            <option value="06">Junio</option>
-            <option value="07">Julio</option>
-            <option value="08">Agosto</option>
-            <option value="09">Septiembre</option>
-            <option value="10">Octubre</option>
-            <option value="11">Noviembre</option>
-            <option value="12">Diciembre</option>
-          </select>
-        </div>
-        {/* Buscador y selector de columna */}
-        <div className="flex items-center space-x-2">
-          <label htmlFor="busqueda" className="text-sm text-gray-600">Buscar:</label>
-          <input
-            type="text"
-            id="busqueda"
-            value={textoBusqueda}
-            onChange={onBusquedaChange}
-            placeholder="Buscar..."
-            className="bg-gray-50 text-gray-600 text-sm rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 p-1.5"
-          />
-          <select
-            value={columnaBusqueda}
-            onChange={onColumnaBusquedaChange}
-            className="bg-gray-50 text-gray-600 text-sm rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 p-1.5"
-          >
-            <option value="fecha">Fecha</option>
-            <option value="patient">Patient</option>
-            <option value="coatingsTotal">Coatings Total</option>
-            <option value="tintTotal">Tint Total</option>
-            <option value="poder">Poder</option>
-            <option value="tat">TAT</option>
-            <option value="lensTotal">Lens Total</option>
-          </select>
-        </div>
-      </div>
-      {/* Tabla de datos o indicador de carga */}
+    <div className="panel">
+      <Filtros tipo="facturas" {...{ mes, onMesChange, ano, onAnoChange, textoBusqueda, onBusquedaChange, columnaBusqueda, onColumnaBusquedaChange, totalRegistros }} />
       {cargando ? (
         <div className="flex items-center justify-center py-20">
           <FaSpinner className="animate-spin text-4xl text-blue-500" />
         </div>
       ) : (
-        <table className="min-w-full shadow-lg rounded-md overflow-hidden">
-          <thead className="bg-blue-500 text-white">
+        <div className="tabla"><table>
+          <thead>
             <tr>
-              <th className="px-4 py-2 border-b border-gray-200 text-center">Fecha</th>
-              <th className="px-4 py-2 border-b border-gray-200 text-center">Patient</th>
-              <th className="px-4 py-2 border-b border-gray-200 text-center">Coatings Total</th>
-              <th className="px-4 py-2 border-b border-gray-200 text-center">Tint Total</th>
-              <th className="px-4 py-2 border-b border-gray-200 text-center">Poder</th>
-              <th className="px-4 py-2 border-b border-gray-200 text-center">TAT</th>
-              <th className="px-4 py-2 border-b border-gray-200 text-center">Lens Total</th>
-              <th className="px-4 py-2 border-b border-gray-200 text-center">Click Fee</th>
+              <th scope="col">Fecha</th>
+              <th scope="col" className="paciente">Paciente</th>
+              <th scope="col">Coatings Total</th>
+              <th scope="col">Tint Total</th>
+              <th scope="col">Poder</th>
+              <th scope="col">TAT</th>
+              <th scope="col">Lens Total</th>
+              <th scope="col">Click Fee</th>
             </tr>
           </thead>
-          <tbody className="text-center text-gray-600">
+          <tbody>
             {registrosActuales.length > 0 ? (
               registrosActuales.map((registro, indice) => {
                 const precioCoatings = parseFloat(registro.CoatingsPrice || 0);
@@ -196,36 +139,39 @@ const TablaFacturas = ({
                 const precioLens = parseFloat(registro.LensPrice || 0);
                 const clickFee = parseFloat(registro.click_fee || 0);
                 return (
-                  <tr key={indice} className="odd:bg-blue-50 even:bg-white hover:bg-blue-100">
-                    <td className="px-4 py-2 border-b border-gray-100">{registro.ShipDate}</td>
-                    <td className="px-4 py-2 border-b border-gray-100">{registro.Patient || 'N/A'}</td>
-                    <td className="px-4 py-2 border-b border-gray-100">${precioCoatings.toFixed(2)}</td>
-                    <td className="px-4 py-2 border-b border-gray-100">${precioTint.toFixed(2)}</td>
-                    <td className="px-4 py-2 border-b border-gray-100">{registro.Poder || 'N/A'}</td>
-                    <td className="px-4 py-2 border-b border-gray-100">{parseFloat(registro.TAT || 0).toFixed(2)}</td>
-                    <td className="px-4 py-2 border-b border-gray-100">${precioLens.toFixed(2)}</td>
-                    <td className="px-4 py-2 border-b border-gray-100">${clickFee.toFixed(2)}</td>
+                  <tr key={indice}>
+                    <td>{registro.ShipDate?.split('T')[0]}</td>
+                    <td className="paciente">{registro.Patient || 'N/A'}</td>
+                    <td>{formatoImporte(precioCoatings)}</td>
+                    <td>{formatoImporte(precioTint)}</td>
+                    <td>{registro.Poder || 'N/A'}</td>
+                    <td>{parseFloat(registro.TAT || 0).toFixed(2)}</td>
+                    <td>{formatoImporte(precioLens)}</td>
+                    <td><span className="cuota">{formatoImporte(clickFee)}</span></td>
                   </tr>
                 );
               })
             ) : (
               <tr>
-                <td colSpan="8" className="py-4 text-gray-500">No hay registros para este mes</td>
+                <td colSpan="8" className="py-4 text-gray-500">{fallo ? "Datos no disponibles" : textoBusqueda ? "Sin coincidencias" : "Sin registros para este período"}</td>
               </tr>
             )}
           </tbody>
-        </table>
+        </table></div>
       )}
       {/* Información y paginación */}
-      <div className="mt-4 flex items-center justify-between">
+      {totalPaginas > 0 && <div className="mt-4 flex items-center justify-between">
         <div className="text-sm text-gray-600">
           Mostrando {registrosActuales.length > 0 ? `${indicePrimerRegistro + 1} - ${Math.min(indiceUltimoRegistro, totalRegistros)}` : "0"} de {totalRegistros} registros
         </div>
         <div className="flex items-center space-x-1 text-gray-500">
           {generarBotonesPaginacion()}
         </div>
-      </div>
+      </div>}
     </div>
   );
 };
+
+TablaFacturas.propTypes = propiedadesResultados;
+
 export default TablaFacturas;

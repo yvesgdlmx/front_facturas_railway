@@ -1,4 +1,3 @@
-import React from 'react';
 import { Document, Page, Text, View, Image, StyleSheet } from '@react-pdf/renderer';
 import { parseISO, format } from 'date-fns';
 import { enUS } from 'date-fns/locale';
@@ -85,69 +84,69 @@ const styles = StyleSheet.create({
   // Se ajusta la tabla para tener 5 columnas (20% cada una)
   table: { display: "table", width: "auto", margin: "40px 20px" },
   tableRow: { flexDirection: "row", flexWrap: 'nowrap' },
-  tableColHeader: { 
-    width: "20%", 
-    borderStyle: 'dashed', 
-    borderWidth: 0.5, 
-    backgroundColor: "#04acec", 
-    padding: '10', 
-    color: '#fff', 
-    fontWeight: 'bold' 
+  tableColHeader: {
+    width: "20%",
+    borderStyle: 'dashed',
+    borderWidth: 0.5,
+    backgroundColor: "#04acec",
+    padding: '10',
+    color: '#fff',
+    fontWeight: 'bold'
   },
-  tableCol: { 
-    width: "20%", 
-    borderStyle: "dashed", 
-    borderWidth: 0.5 
+  tableCol: {
+    width: "20%",
+    borderStyle: "dashed",
+    borderWidth: 0.5
   },
-  tableCellHeader: { 
-    margin: "auto", 
-    marginTop: 5, 
-    fontSize: 12, 
-    fontWeight: 'extrabold' 
+  tableCellHeader: {
+    margin: "auto",
+    marginTop: 5,
+    fontSize: 12,
+    fontWeight: 'extrabold'
   },
-  tableCell: { 
-    margin: "auto", 
-    marginTop: 5, 
-    fontSize: 10, 
-    padding: '10', 
+  tableCell: {
+    margin: "auto",
+    marginTop: 5,
+    fontSize: 10,
+    padding: '10',
     color: '#5b5969'
   },
-  totalSection: { 
-    marginTop: 10, 
-    textAlign: 'right', 
-    display: 'flex', 
-    flexDirection: 'column', 
-    marginHorizontal: '20', 
-    borderStyle: 'solid', 
-    borderWidth: '0.5', 
-    padding: '10', 
-    borderRadius: '5px', 
-    marginBottom: '20px' 
+  totalSection: {
+    marginTop: 10,
+    textAlign: 'right',
+    display: 'flex',
+    flexDirection: 'column',
+    marginHorizontal: '20',
+    borderStyle: 'solid',
+    borderWidth: '0.5',
+    padding: '10',
+    borderRadius: '5px',
+    marginBottom: '20px'
   },
-  totalText: { 
-    fontSize: 12, 
-    fontWeight: 'bold', 
-    marginBottom: '5', 
-    color: '#5b5969' 
+  totalText: {
+    fontSize: 12,
+    fontWeight: 'bold',
+    marginBottom: '5',
+    color: '#5b5969'
   },
 });
-const Pdf2 = ({ data }) => {
+const crearPdf2 = data => {
   // Calcular totales de cada columna
   const totalLensPrice = data.reduce((sum, item) => sum + item.LensPrice, 0);
   const totalCoatingsPrice = data.reduce((sum, item) => sum + item.CoatingsPrice, 0);
   const totalTintPrice = data.reduce((sum, item) => sum + item.TintPrice, 0);
   const totalClickFee = data.reduce((sum, item) => sum + item.click_fee, 0);
-  
+
   // Obtener la fecha formateada (YYYY-MM)
-  const formattedDate = data.length > 0 
+  const formattedDate = data.length > 0
     ? format(parseISO(data[0].fecha), 'yyyy-MM', { locale: enUS })
     : '';
-    
+
   // Obtener el texto resumen con mes y año
-  const monthYearText = data.length > 0 
+  const monthYearText = data.length > 0
     ? `The values represent the total sum of sales for the month of ${format(parseISO(data[0].fecha), 'MMMM', { locale: enUS })} in the year ${format(parseISO(data[0].fecha), 'yyyy')}.`
     : 'The values represent the total sum of sales.';
-    
+
   return (
     <Document>
       <Page size="A4" style={styles.body}>
@@ -219,4 +218,5 @@ const Pdf2 = ({ data }) => {
     </Document>
   );
 };
-export default Pdf2;
+
+export default crearPdf2;

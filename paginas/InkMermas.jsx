@@ -1,221 +1,130 @@
-import React, { useState, useEffect } from 'react';
-import { FaDownload, FaSpinner } from 'react-icons/fa';
-import Select from 'react-select';
-import { PDFDownloadLink } from '@react-pdf/renderer';
+import { useState, useEffect } from 'react';
+import { FiDollarSign, FiMinus, FiPercent, FiActivity } from 'react-icons/fi';
+import { calcularMerma } from '../components/resumenMensual';
+import Periodo from '../components/Periodo';
+import Descarga from '../components/Descarga';
 import clienteAxios from '../config/clienteAxios';
 import PdfInkMermas from '../components/pdf_components/PdfInkMermas';
-const monthOptions = [
-  { value: '01', label: 'Enero' },
-  { value: '02', label: 'Febrero' },
-  { value: '03', label: 'Marzo' },
-  { value: '04', label: 'Abril' },
-  { value: '05', label: 'Mayo' },
-  { value: '06', label: 'Junio' },
-  { value: '07', label: 'Julio' },
-  { value: '08', label: 'Agosto' },
-  { value: '09', label: 'Septiembre' },
-  { value: '10', label: 'Octubre' },
-  { value: '11', label: 'Noviembre' },
-  { value: '12', label: 'Diciembre' }
-];
-const yearOptions = [
-  { value: '2023', label: '2023' },
-  { value: '2024', label: '2024' },
-  { value: '2025', label: '2025' },
-  { value: '2026', label: '2026' },
-  { value: '2027', label: '2027' }
-];
-const customSelectStyles = {
-  control: (provided) => ({
-    ...provided,
-    minHeight: '40px',
-    border: '1px solid #ccc',
-    boxShadow: 'none'
-  }),
-  indicatorSeparator: () => null
-};
-// Función para calcular el mes anterior
-const getDefaultMonth = () => {
-  const today = new Date();
-  const currentMonth = today.getMonth() + 1; // De 1 a 12
-  let previousMonth = currentMonth - 1;
-  // Si es enero, el mes anterior es diciembre
-  if (previousMonth === 0) previousMonth = 12;
-  // Aseguramos el formato de dos dígitos
-  const previousMonthStr = previousMonth < 10 ? `0${previousMonth}` : `${previousMonth}`;
-  // Retornamos el objeto correspondiente en monthOptions
-  return monthOptions.find(option => option.value === previousMonthStr);
-};
-// Función para obtener el año por defecto
-const getDefaultYear = () => {
-  const today = new Date();
-  const currentMonth = today.getMonth() + 1;
-  let year = today.getFullYear();
-  // Si el mes actual es enero, el mes anterior es diciembre del año pasado
-  if (currentMonth === 1) year = year - 1;
-  return yearOptions.find(option => option.value === `${year}`);
-};
+
+const formato = new Intl.NumberFormat('es-MX', {
+  minimumFractionDigits: 2, maximumFractionDigits: 2
+});
+const importe = valor => (valor < 0 ? '−$' : '$') + formato.format(Math.abs(valor));
+const porcentaje = valor => Number.isFinite(valor) ? formato.format(valor) + '%' : '—';
+const referencia = 5;
+
 const InkMermas = () => {
-  const defaultSelectedMonth = getDefaultMonth();
-  const defaultSelectedYear = getDefaultYear();
-  const [selectedMonth, setSelectedMonth] = useState(defaultSelectedMonth);
-  const [selectedYear, setSelectedYear] = useState(defaultSelectedYear);
-  const [mermCostData, setMermCostData] = useState(null);
+  const hoy = new Date();
+  const anterior = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1);
+  const [mes, setMes] = useState(String(anterior.getMonth() + 1).padStart(2, '0'));
+  const [ano, setAno] = useState(anterior.getFullYear());
+  const [fallo, setFallo] = useState(false);
+  const [intento, reintentar] = useState(0);
+  const [cargando, setCargando] = useState(true);
+  const [registro, setRegistro] = useState(null);
+
   useEffect(() => {
+    const control = new AbortController();
+    setFallo(false);
+    setCargando(true);
+    setRegistro(null);
     const obtenerDatosMermCost = async () => {
       try {
-        const { data } = await clienteAxios(`/orders/merm-cost/${selectedYear.value}/${selectedMonth.value}`);
-        console.log("Datos obtenidos para el mes", selectedMonth.value, "del año", selectedYear.value, data);
-        setMermCostData(data);
+        const { data } = await clienteAxios(`/orders/merm-cost/${ano}/${mes}`, { signal: control.signal });
+        if (!control.signal.aborted) setRegistro(data[0] ?? null);
       } catch (error) {
-        console.error("Error al obtener los datos:", error);
+        if (control.signal.aborted) return;
+        setFallo(true);
+        console.error('Error al obtener las mermas', error);
+      } finally {
+        if (!control.signal.aborted) setCargando(false);
       }
     };
     obtenerDatosMermCost();
-  }, [selectedMonth, selectedYear]);
-  let sumaCost = 0;
-  let sumaCostMerm = 0;
-  let fivePercent = 0;
-  let diferencia = 0;
-  let percentDiferencia = 0;
-  let total = 0;
-  if (mermCostData && mermCostData.length) {
-    const { suma_cost, suma_cost_merm } = mermCostData[0];
-    sumaCost = parseFloat(suma_cost);
-    sumaCostMerm = parseFloat(suma_cost_merm);
-    fivePercent = sumaCost * 0.05;
-    diferencia = sumaCostMerm - sumaCost;
-    percentDiferencia = (diferencia / sumaCost) * 100;
-    total = diferencia - fivePercent;
-  }
-  return (
-    <div className="space-y-6">
-      {/* Sección PDF y botón de descarga */}
-      <div className="flex flex-col items-center justify-center bg-white py-6">
-        <h1 className="text-3xl font-bold mb-2 uppercase text-gray-500">INK - Mermas</h1>
-        <p className="text-sm text-gray-500 mb-4">
-          Mostrando la información de Mermas de {selectedMonth.label} de {selectedYear.value}
-        </p>
-        <PDFDownloadLink
-          document={
-            <PdfInkMermas
-              sumaCost={sumaCost}
-              sumaCostMerm={sumaCostMerm}
-              fivePercent={fivePercent}
-              diferencia={diferencia}
-              percentDiferencia={percentDiferencia}
-              total={total}
-              selectedMonth={selectedMonth}
-            />
-          }
-          fileName={`mermas_${selectedYear.value}_${selectedMonth.value}.pdf`}
-          className="flex items-center"
-        >
-          {({ loading }) =>
-            loading ? (
-              <button
-                disabled
-                className="flex items-center bg-gray-400 text-white px-4 py-1 rounded cursor-not-allowed"
-              >
-                <FaSpinner className="animate-spin mr-2" />
-                <span>Espere...</span>
-              </button>
-            ) : (
-              <button
-                className="flex items-center bg-blue-500 text-white px-4 py-1.5 rounded hover:bg-white hover:text-gray-600 focus:outline-none transition duration-500"
-              >
-                <FaDownload className="mr-2" />
-                Descargar PDF
-              </button>
-            )
-          }
-        </PDFDownloadLink>
-      </div>
-      {/* Divisor para separar la sección del PDF y la siguiente sección */}
-      <div className="w-full border-t-1 shadow-sm border-gray-200"></div>
-      
-      {/* Contenedor principal con ancho consistente */}
-      <div className="max-w-6xl mx-auto mt-8 space-y-6">
-        {/* Fila superior: Selectores y Totales en línea */}
-        <div className="bg-white p-6 rounded shadow-sm border border-gray-100">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Selector de Año */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Selecciona un año
-              </label>
-              <Select
-                options={yearOptions}
-                value={selectedYear}
-                onChange={setSelectedYear}
-                styles={customSelectStyles}
-              />
-            </div>
-            {/* Selector de Mes */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Selecciona un mes
-              </label>
-              <Select
-                options={monthOptions}
-                value={selectedMonth}
-                onChange={setSelectedMonth}
-                styles={customSelectStyles}
-              />
-            </div>
-            {/* Totales */}
-            <div className="flex flex-col justify-center">
-              <div className="flex justify-between items-center mb-2 pb-2 border-b border-gray-200">
-                <span className="text-sm font-medium text-gray-600">Suma Cost:</span>
-                <span className="text-lg font-bold text-gray-800">${sumaCost.toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-sm font-medium text-gray-600">Suma Cost Merm:</span>
-                <span className="text-lg font-bold text-gray-800">${sumaCostMerm.toFixed(2)}</span>
-              </div>
-            </div>
-          </div>
-        </div>
+    return () => control.abort();
+  }, [mes, ano, intento]);
 
-        {/* Tarjeta de Cálculos - Ahora con ancho completo */}
-        <div className="bg-white rounded shadow-sm border border-gray-100">
-          <div className="bg-blue-500 text-white py-3 px-6 rounded-t">
-            <h2 className="text-xl font-bold">Cálculos Detallados</h2>
-          </div>
-          <div className="p-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-gray-50 p-4 rounded">
-                <div className="flex justify-between items-center mb-2">
-                  <span className="font-medium text-gray-700">5% de Suma Cost:</span>
-                  <span className="text-xl text-gray-800">${fivePercent.toFixed(2)}</span>
-                </div>
-                <p className="text-xs text-gray-500">Calculado como Suma Cost × 0.05</p>
-              </div>
-              <div className="bg-gray-50 p-4 rounded">
-                <div className="flex justify-between items-center mb-2">
-                  <span className="font-medium text-gray-700">Diferencia (Merm - Cost):</span>
-                  <span className="text-xl text-gray-800">${diferencia.toFixed(2)}</span>
-                </div>
-                <p className="text-xs text-gray-500">Calculado como Suma Cost Merm - Suma Cost</p>
-              </div>
-              <div className="bg-gray-50 p-4 rounded">
-                <div className="flex justify-between items-center mb-2">
-                  <span className="font-medium text-gray-700">% Diferencia sobre Suma Cost:</span>
-                  <span className="text-xl text-blue-600">{percentDiferencia.toFixed(2)}%</span>
-                </div>
-                <p className="text-xs text-gray-500">(Diferencia / Suma Cost) × 100</p>
-              </div>
-              <div className="bg-blue-50 p-4 rounded border-2 border-blue-500">
-                <div className="flex justify-between items-center mb-2">
-                  <span className="font-bold text-gray-700">Total:</span>
-                  <span className="text-2xl text-blue-600">${total.toFixed(2)}</span>
-                </div>
-                <p className="text-xs text-gray-500">Calculado como (Diferencia - 5% de Suma Cost)</p>
-              </div>
-            </div>
-          </div>
-        </div>
+  const nombre = new Date(ano, Number(mes) - 1, 1).toLocaleString('es-MX', {month:'long'});
+  const selectedMonth = {value: mes, label: nombre.charAt(0).toUpperCase() + nombre.slice(1)};
+  const sumaCost = parseFloat(registro?.suma_cost);
+  const sumaCostMerm = parseFloat(registro?.suma_cost_merm);
+  const disponible = Number.isFinite(sumaCost) && Number.isFinite(sumaCostMerm);
+  const fivePercent = sumaCost * (referencia / 100);
+  const diferencia = sumaCostMerm - sumaCost;
+  const percentDiferencia = (diferencia / sumaCost) * 100;
+  const total = calcularMerma(sumaCost, sumaCostMerm);
+  const indicadores = [
+    ['Costo base', sumaCost],
+    ['Costo con merma', sumaCostMerm],
+    ['Diferencia', diferencia],
+    ['Total ajustado', total]
+  ];
+
+  // El arco parte de cero y amplía su escala para incluir el valor del período.
+  const minimo = Math.min(0, Math.floor(percentDiferencia / 5) * 5);
+  const maximo = Math.max(10, Math.ceil(percentDiferencia / 5) * 5);
+  const posicion = valor => (valor - minimo) / (maximo - minimo) * 100;
+  const puntos = Number((percentDiferencia - referencia).toFixed(2));
+
+  return (
+    <div className="reporte mermas">
+      <div className="encabezado">
+        <h1>Mermas</h1>
+        <Periodo mes={mes} ano={ano} onMesChange={e => setMes(e.target.value)}
+          onAnoChange={e => setAno(e.target.value)} />
       </div>
+      {fallo && <p role="alert">No se pudo cargar el período. <button onClick={() => reintentar(n => n + 1)}>Volver a intentar</button></p>}
+      {cargando && <p role="status">Cargando mermas…</p>}
+      {!cargando && !fallo && !disponible && (
+        <p className="mermas-vacio" role="status">
+          {registro ? 'Faltan datos de costos' : 'No hay registros de mermas'} para {nombre} de {ano}.
+        </p>
+      )}
+      {disponible && <>
+        <section className="totales" aria-label="Costos del período">
+          {indicadores.map(([titulo, valor]) => (
+            <article key={titulo}>
+              <strong>{importe(valor)}</strong>
+              <span>{titulo}</span>
+            </article>
+          ))}
+        </section>
+        <div className="encabezado">
+          <h2>Desglose de mermas</h2>
+          <Descarga documento={
+            <PdfInkMermas {...{ sumaCost, sumaCostMerm, fivePercent, diferencia, percentDiferencia, total, selectedMonth }} />
+          } archivo={`mermas_${ano}_${mes}.pdf`} disponible={disponible} texto="Descargar PDF" />
+        </div>
+        <div className="mermas-detalle">
+          <section className="mermas-grafico">
+            <h3>Diferencia sobre el costo base</h3>
+            {Number.isFinite(percentDiferencia) ? <>
+              <div className="mermas-arco">
+                <svg viewBox="0 0 240 125" aria-hidden="true">
+                  <path d="M15 112a105 105 0 0 1 210 0" stroke="#eff1f4" />
+                  <path d="M15 112a105 105 0 0 1 210 0" pathLength="100" stroke="#147c70"
+                    strokeDasharray={`0 ${posicion(Math.min(0, percentDiferencia))} ${Math.abs(posicion(percentDiferencia) - posicion(0))} 101`} />
+                  <path d="M120 1v13" stroke="#c38e32" strokeWidth="3" transform={`rotate(${posicion(referencia) * 1.8 - 90} 120 112)`} />
+                </svg>
+                <strong>{porcentaje(percentDiferencia)}</strong>
+                <div><span>{minimo}%</span><span>{maximo}%</span></div>
+              </div>
+              <p><i />Referencia del 5%</p>
+              <span className="mermas-estado">{puntos === 0 ? 'Igual a la referencia' :
+                `${formato.format(Math.abs(puntos))} puntos porcentuales ${puntos > 0 ? 'por encima' : 'por debajo'}`}</span>
+            </> : <p>El porcentaje no se puede calcular con un costo base de cero.</p>}
+          </section>
+          <table className="mermas-calculo">
+            <thead><tr><th>Concepto</th><th>Resultado</th></tr></thead>
+            <tbody>
+              <tr><th><FiMinus />Diferencia<small>Costo con merma − costo base</small></th><td>{importe(diferencia)}</td></tr>
+              <tr><th><FiActivity />Variación<small>Diferencia ÷ costo base × 100</small></th><td>{porcentaje(percentDiferencia)}</td></tr>
+              <tr><th><FiPercent />Ajuste del 5%<small>Costo base × 0.05</small></th><td>{importe(fivePercent)}</td></tr>
+            </tbody>
+            <tfoot><tr><th><FiDollarSign />Total ajustado<small>Diferencia − ajuste del 5%</small></th><td>{importe(total)}</td></tr></tfoot>
+          </table>
+        </div>
+      </>}
     </div>
   );
 };

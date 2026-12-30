@@ -1,238 +1,98 @@
 import { useState } from 'react';
-import { Outlet, Link, NavLink, useLocation } from 'react-router-dom';
-import { FaChevronDown, FaFileInvoice, FaBars, FaTimes } from 'react-icons/fa';
-const Layout = () => {
-  const [facturasOpen, setFacturasOpen] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const toggleFacturas = () => setFacturasOpen(!facturasOpen);
-  const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
-  // Obtenemos la ruta actual usando useLocation
-  const location = useLocation();
-  // Mapeo de rutas a títulos para el header
-  let sectionTitle = "";
-  switch (location.pathname) {
-    case '/':
-    case '/facturacion-ink-cobrados':
-      sectionTitle = 'INK - Cobrados';
-      break;
-    case '/facturacion-ink-nocobrados':
-      sectionTitle = 'INK - No Cobrados';
-      break;
-    case '/facturacion-ink-agrupacion-diaria':
-      sectionTitle = 'INK - Agrupación Diaria';
-      break;
-    case '/facturacion-ink-mermas': 
-      sectionTitle = 'INK - Mermas';
-      break;
-    default:
-      sectionTitle = "";
+import PropTypes from 'prop-types';
+import { FiLogOut, FiUsers, FiTruck, FiArchive } from 'react-icons/fi';
+import { Outlet, NavLink, useLocation } from 'react-router-dom';
+import { FiMenu, FiX, FiSearch, FiMaximize, FiMinimize, FiSidebar, FiChevronsLeft, FiChevronDown } from 'react-icons/fi';
+import { PiCalendarDotsDuotone, PiChartBarDuotone, PiChartPieSliceDuotone } from 'react-icons/pi';
+import IconoRecibo from '../components/IconoRecibo';
+
+const ReciboCobrado = () => <IconoRecibo cobrado />;
+const ReciboPendiente = () => <IconoRecibo cobrado={false} />;
+
+const grupos = [
+  {
+    titulo: 'Envíos',
+    enlaces: [
+      ['/envios', 'Preparar envío', FiTruck],
+      ['/envios/historial', 'Historial de envíos', FiArchive]
+    ]
+  },
+  {
+    titulo: 'Facturación',
+    enlaces: [
+      ['/', 'Cobrados', ReciboCobrado],
+      ['/facturacion-ink-nocobrados', 'No cobrados', ReciboPendiente]
+    ]
+  },
+  {
+    titulo: 'Reportes',
+    enlaces: [
+      ['/facturacion-ink-agrupacion-diaria', 'Agrupación diaria', PiCalendarDotsDuotone],
+      ['/facturacion-ink-resumen-mensual', 'Resumen mensual', PiChartBarDuotone],
+      ['/facturacion-ink-mermas', 'Mermas', PiChartPieSliceDuotone]
+    ]
   }
+];
+const enlaceUsuarios = ['/usuarios', 'Usuarios', FiUsers];
+
+const Layout = ({ cuenta, salir, aviso }) => {
+  const esAdmin = cuenta.rol === 'admin';
+  const reportes = grupos.flatMap(grupo => grupo.enlaces);
+  if (esAdmin) reportes.push(enlaceUsuarios);
+  const { pathname } = useLocation();
+  const [abierto, abrir] = useState(false);
+  const [amplio, ampliar] = useState(false);
+  const [compacto, contraer] = useState(false);
+  const accion = compacto ? 'Expandir menú lateral' : 'Contraer menú lateral';
+  const [texto, buscar] = useState('');
+  const normalizar = valor => valor.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const resultados = reportes.filter(([,nombre]) => normalizar(nombre).includes(normalizar(texto.trim())));
+  const cerrar = () => { abrir(false); buscar(''); };
+  const enlace = ([ruta, nombre, Icono]) => (
+    <NavLink key={ruta} to={ruta} end onClick={cerrar} title={nombre} aria-label={nombre}>
+      <Icono aria-hidden="true" /><span className="nombre">{nombre}</span>
+    </NavLink>
+  );
   return (
-    <div className="flex h-screen">
-      {/* Sidebar para pantallas grandes */}
-      <aside className="hidden md:flex fixed inset-y-0 left-0 w-72 border-r border-gray-300 bg-white text-gray-700 flex-col">
-        <div className="p-4 ml-10">
-          <Link to="/">
-            <img src="/img/logo_real.png" alt="Logo" className="w-40" />
-          </Link>
+    <div className={`aplicacion${amplio ? ' amplio' : ''}${compacto ? ' compacto' : ''}`} onKeyDown={e => e.key === 'Escape' && cerrar()}>
+      {abierto && <button aria-label="Cerrar menú" className="fondo" onClick={cerrar} />}
+      <aside className={abierto ? 'abierto' : ''}>
+        <div className="marca">
+          <img src="/img/satx-lab.svg#sidebar" alt="SATX LAB" />
+          <button className="menu" aria-label="Cerrar" onClick={cerrar}><FiX /></button>
         </div>
-        <nav className="mt-6 flex-1">
-          <ul>
-            {/* Ítem Facturas & PDF con funcionalidad desplegable */}
-            <li 
-              className="px-8 py-2 flex items-center justify-between hover:bg-gray-200 rounded cursor-pointer"
-              onClick={toggleFacturas}
-            >
-              <div className="flex items-center space-x-2 font-semibold">
-                <FaFileInvoice />
-                <span>Facturas & PDF</span>
-              </div>
-              <FaChevronDown
-                className={`transition-transform duration-300 ${facturasOpen ? "rotate-180" : "rotate-0"}`}
-              />
-            </li>
-            {facturasOpen && (
-              <ul className="ml-5 mr-5">
-                <li>
-                  <NavLink
-                    to="/"
-                    className={({ isActive }) =>
-                      "block px-6 py-2 rounded " +
-                      (isActive ? "bg-gray-200 text-gray-700" : "text-gray-500 hover:bg-gray-100")
-                    }
-                  >
-                    INK - Cobrados
-                  </NavLink>
-                </li>
-                <li>
-                  <NavLink
-                    to="/facturacion-ink-nocobrados"
-                    className={({ isActive }) =>
-                      "block px-6 py-2 rounded " +
-                      (isActive ? "bg-gray-200 text-gray-700" : "text-gray-500 hover:bg-gray-100")
-                    }
-                  >
-                    INK - No Cobrados
-                  </NavLink>
-                </li>
-                <li>
-                  <NavLink
-                    to="/facturacion-ink-agrupacion-diaria"
-                    className={({ isActive }) =>
-                      "block px-6 py-2 rounded " +
-                      (isActive ? "bg-gray-200 text-gray-700" : "text-gray-500 hover:bg-gray-100")
-                    }
-                  >
-                    INK - Agrupación Diaria
-                  </NavLink>
-                </li>
-                <li>
-                  <NavLink
-                    to="/facturacion-ink-mermas"
-                    className={({ isActive }) =>
-                      "block px-6 py-2 rounded " +
-                      (isActive ? "bg-gray-200 text-gray-700" : "text-gray-500 hover:bg-gray-100")
-                    }
-                  >
-                    INK - Mermas
-                  </NavLink>
-                </li>
-                <li>
-                  <NavLink
-                    to="/ink-consumo-material"
-                    className={({ isActive }) =>
-                      "block px-6 py-2 rounded " +
-                      (isActive ? "bg-gray-200 text-gray-700" : "text-gray-500 hover:bg-gray-100")
-                    }
-                  >
-                    INK - Consumo De Material
-                  </NavLink>
-                </li>
-              </ul>
-            )}
-          </ul>
+        <nav id="menu-lateral" aria-label="Reportes INK">
+          {grupos.map(({ titulo, enlaces }) => (
+            <details key={titulo + compacto + (enlaces.some(([ruta]) => ruta === pathname) ? pathname : '')} open>
+              <summary>{titulo}<FiChevronDown aria-hidden="true" /></summary>
+              {enlaces.map(enlace)}
+            </details>
+          ))}
+          {esAdmin && <div className="enlace-admin">{enlace(enlaceUsuarios)}</div>}
         </nav>
-        <footer className="p-4 text-sm text-gray-600">
-          © 2025 Optimex SA de CV
-        </footer>
+        <button className="contraer" aria-label={accion} title={accion} aria-expanded={!compacto}
+          aria-controls="menu-lateral" onClick={() => contraer(valor => !valor)}>
+          <FiSidebar aria-hidden="true" />
+          {!compacto && <><span>Contraer menú</span><FiChevronsLeft aria-hidden="true" /></>}
+        </button>
       </aside>
-      {/* Sidebar para pantallas pequeñas */}
-      <aside className={`md:hidden fixed inset-y-0 left-0 w-72 bg-white border-r border-gray-300 text-gray-700 flex flex-col transition-transform duration-300 z-50 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-        <div className="p-4 flex justify-between items-center">
-          <Link to="/" onClick={() => setSidebarOpen(false)}>
-            <img src="/img/logo_real.png" alt="Logo" className="w-40" />
-          </Link>
-          <button onClick={toggleSidebar} className="text-gray-600">
-            <FaTimes />
-          </button>
+      <header>
+        <button className="menu" aria-label="Abrir menú" aria-expanded={abierto} onClick={() => abrir(true)}><FiMenu /></button>
+        <div className="buscador" onBlur={e => !e.currentTarget.contains(e.relatedTarget) && buscar('')}>
+          <label className="buscar"><FiSearch /><input type="search" placeholder="Buscar reportes..." aria-label="Buscar reportes" value={texto} onChange={e => buscar(e.target.value)} /></label>
+          {texto && <div className="resultados">{resultados.length ? resultados.map(enlace) : 'Sin resultados'}</div>}
         </div>
-        <nav className="mt-6 flex-1">
-          <ul>
-            <li 
-              className="px-8 py-2 flex items-center justify-between hover:bg-gray-200 rounded cursor-pointer"
-              onClick={toggleFacturas}
-            >
-              <div className="flex items-center space-x-2 font-semibold">
-                <FaFileInvoice />
-                <span>Facturas & PDF</span>
-              </div>
-              <FaChevronDown
-                className={`transition-transform duration-300 ${facturasOpen ? "rotate-180" : "rotate-0"}`}
-              />
-            </li>
-            {facturasOpen && (
-              <ul className="ml-5 mr-5">
-                <li>
-                  <NavLink
-                    to="/"
-                    onClick={() => setSidebarOpen(false)}
-                    className={({ isActive }) =>
-                      "block px-6 py-2 rounded " +
-                      (isActive ? "bg-gray-200 text-gray-700" : "text-gray-500 hover:bg-gray-100")
-                    }
-                  >
-                    INK - Cobrados
-                  </NavLink>
-                </li>
-                <li>
-                  <NavLink
-                    to="/facturacion-ink-nocobrados"
-                    onClick={() => setSidebarOpen(false)}
-                    className={({ isActive }) =>
-                      "block px-6 py-2 rounded " +
-                      (isActive ? "bg-gray-200 text-gray-700" : "text-gray-500 hover:bg-gray-100")
-                    }
-                  >
-                    INK - No Cobrados
-                  </NavLink>
-                </li>
-                <li>
-                  <NavLink
-                    to="/facturacion-ink-agrupacion-diaria"
-                    onClick={() => setSidebarOpen(false)}
-                    className={({ isActive }) =>
-                      "block px-6 py-2 rounded " +
-                      (isActive ? "bg-gray-200 text-gray-700" : "text-gray-500 hover:bg-gray-100")
-                    }
-                  >
-                    INK - Agrupación Diaria
-                  </NavLink>
-                </li>
-                <li>
-                  <NavLink
-                    to="/facturacion-ink-mermas"
-                    onClick={() => setSidebarOpen(false)}
-                    className={({ isActive }) =>
-                      "block px-6 py-2 rounded " +
-                      (isActive ? "bg-gray-200 text-gray-700" : "text-gray-500 hover:bg-gray-100")
-                    }
-                  >
-                    INK - Mermas
-                  </NavLink>
-                </li>
-                <li>
-                  <NavLink
-                    to="/ink-consumo-material"
-                    onClick={() => setSidebarOpen(false)}
-                    className={({ isActive }) =>
-                      "block px-6 py-2 rounded " +
-                      (isActive ? "bg-gray-200 text-gray-700" : "text-gray-500 hover:bg-gray-100")
-                    }
-                  >
-                    INK - Consumo de material
-                  </NavLink>
-                </li>
-              </ul>
-            )}
-          </ul>
-        </nav>
-        <footer className="p-4 text-sm text-gray-600">
-          © 2025 Optimex SA de CV
-        </footer>
-      </aside>
-      <div className="flex-1 flex flex-col md:ml-72">
-        <header className="border-b border-gray-200 p-4 px-14 flex items-center justify-between">
-          <div className="flex items-center space-x-4">
-            {/* Botón hamburguesa: Visible sólo en pantallas pequeñas */}
-            <button onClick={toggleSidebar} className="md:hidden text-gray-600 focus:outline-none">
-              <FaBars />
-            </button>
-            <p className="text-gray-600">
-              Facturas & PDF
-              {sectionTitle && (
-                <>
-                  {" / "}
-                  <span className="font-semibold">{sectionTitle}</span>
-                </>
-              )}
-            </p>
-          </div>
-        </header>
-        <main className="flex-1 overflow-y-auto p-4">
-          <Outlet />
-        </main>
-      </div>
+        <button className="utilidad ampliar" title="Alternar menú lateral" aria-label="Alternar menú lateral" aria-pressed={amplio} onClick={() => ampliar(!amplio)}>{amplio ? <FiMinimize /> : <FiMaximize />}</button>
+        <div className="identidad"><strong>{cuenta.nombre}</strong><span>{esAdmin ? 'Administrador' : 'Usuario'}</span></div>
+        <button className="utilidad salir" onClick={salir} title="Cerrar sesión" aria-label="Cerrar sesión"><FiLogOut /></button>
+      </header>
+      <main>{aviso && <p role="alert">{aviso}</p>}<Outlet /></main>
     </div>
   );
+};
+Layout.propTypes = {
+  cuenta: PropTypes.shape({ nombre: PropTypes.string, rol: PropTypes.string }).isRequired,
+  salir: PropTypes.func.isRequired,
+  aviso: PropTypes.string
 };
 export default Layout;

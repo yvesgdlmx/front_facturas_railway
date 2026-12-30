@@ -1,4 +1,4 @@
-import React from 'react';
+import PropTypes from 'prop-types';
 import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer';
 // Definimos estilos para lograr un diseño más profesional
 const styles = StyleSheet.create({
@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 12,
     // Si no deseas border-bottom en el último registro comenta la siguiente línea:
-    borderBottom: '1px solid #E0E0E0', 
+    borderBottom: '1px solid #E0E0E0',
   },
   container: {
     marginHorizontal: 20,
@@ -76,7 +76,7 @@ const PdfInkMermas = ({
           </View>
           <View style={styles.section}>
             <Text style={styles.label}>% Diferencia sobre Suma Cost:</Text>
-            <Text style={styles.value}>{percentDiferencia.toFixed(2)}%</Text>
+            <Text style={styles.value}>{Number.isFinite(percentDiferencia) ? percentDiferencia.toFixed(2) + '%' : 'N/D'}</Text>
           </View>
           <View style={styles.lastSection}>
             <Text style={styles.label}>Total:</Text>
@@ -87,4 +87,15 @@ const PdfInkMermas = ({
     </Document>
   );
 };
+
+PdfInkMermas.propTypes = {
+  sumaCost: PropTypes.number.isRequired,
+  sumaCostMerm: PropTypes.number.isRequired,
+  fivePercent: PropTypes.number.isRequired,
+  diferencia: PropTypes.number.isRequired,
+  percentDiferencia: PropTypes.number.isRequired,
+  total: PropTypes.number.isRequired,
+  selectedMonth: PropTypes.shape({ label: PropTypes.string.isRequired }).isRequired
+};
+
 export default PdfInkMermas;

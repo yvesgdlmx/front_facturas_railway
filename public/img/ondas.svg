@@ -1,0 +1,39 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="niebla" x2="1" y2=".2">
+      <stop stop-color="#9faeff"/><stop offset=".48" stop-color="#e7edff"/><stop offset="1" stop-color="#6dcaf8"/>
+    </linearGradient>
+    <linearGradient id="azul" x1="0" y1=".75" x2="1" y2=".25">
+      <stop stop-color="#3257d5"/><stop offset=".36" stop-color="#99bcff"/><stop offset=".72" stop-color="#75b3ff"/><stop offset="1" stop-color="#3766d9"/>
+    </linearGradient>
+    <linearGradient id="mar" x1=".12" y1=".45" x2=".85" y2=".8">
+      <stop stop-color="#7996fa"/><stop offset=".42" stop-color="#4767eb"/><stop offset="1" stop-color="#183683"/>
+    </linearGradient>
+    <linearGradient id="profundo" x1="0" y1=".9" x2="1" y2=".3">
+      <stop stop-color="#122653"/><stop offset=".4" stop-color="#2748ae"/><stop offset=".8" stop-color="#3462c6"/><stop offset="1" stop-color="#4b9def"/>
+    </linearGradient>
+    <path id="hilo" d="M-100 334Q-70 326-40 323C272 295 350 818 793 714S1197 207 1500 221"/>
+  </defs>
+  <path fill="url(#niebla)" opacity=".52" d="M0 360C306 354 395 815 788 741S1196 225 1440 253V900H0Z"/>
+  <path fill="url(#azul)" d="M0 416C345 467 354 809 828 735S1206 385 1440 302V900H0Z"/>
+  <path fill="url(#mar)" d="M0 511C392 422 506 892 900 783S1223 556 1440 498V900H0Z"/>
+  <path fill="url(#profundo)" d="M0 644C274 475 572 886 936 786S1259 338 1440 384V900H0Z"/>
+  <path fill="#132960" opacity=".65" d="M0 749C319 588 591 965 1016 834S1297 536 1440 523V900H0Z"/>
+  <g fill="none" stroke="white" stroke-width="1.1" opacity=".4">
+    <use href="#hilo" transform="translate(0 0)"/>
+    <use href="#hilo" transform="translate(4 15)"/>
+    <use href="#hilo" transform="translate(8 30)"/>
+    <use href="#hilo" transform="translate(12 45)"/>
+    <use href="#hilo" transform="translate(16 60)"/>
+    <use href="#hilo" transform="translate(20 75)"/>
+    <use href="#hilo" transform="translate(24 90)"/>
+    <use href="#hilo" transform="translate(28 105)"/>
+    <use href="#hilo" transform="translate(32 120)"/>
+    <use href="#hilo" transform="translate(36 135)"/>
+    <use href="#hilo" transform="translate(40 150)"/>
+    <use href="#hilo" transform="translate(44 165)"/>
+    <use href="#hilo" transform="translate(48 180)"/>
+    <use href="#hilo" transform="translate(52 195)"/>
+    <use href="#hilo" transform="translate(56 210)"/>
+  </g>
+</svg>

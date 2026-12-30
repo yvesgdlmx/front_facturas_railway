@@ -1,4 +1,4 @@
-import React from 'react';
+import { registros, numeroOTexto } from '../propiedades';
 import { Page, Text, View, Document, StyleSheet, Image } from '@react-pdf/renderer';
 
 const styles = StyleSheet.create({
@@ -54,59 +54,59 @@ const styles = StyleSheet.create({
     padding: 5,
     backgroundColor: '#FFF'
   },
-  table: { 
-    display: "table", 
-    width: "auto", 
-    margin: "40px 20px" 
+  table: {
+    display: "table",
+    width: "auto",
+    margin: "40px 20px"
   },
-  tableRow: { 
-    flexDirection: "row" 
+  tableRow: {
+    flexDirection: "row"
   },
-  tableColHeader: { 
-    width: "14.5%", 
-    borderStyle: 'dashed', 
-    borderWidth: 0.5, 
-    backgroundColor: "#04acec", 
-    padding: '10', 
-    color: '#fff', 
-    fontWeight: 'bold' 
+  tableColHeader: {
+    width: "14.5%",
+    borderStyle: 'dashed',
+    borderWidth: 0.5,
+    backgroundColor: "#04acec",
+    padding: '10',
+    color: '#fff',
+    fontWeight: 'bold'
   },
-  tableCol: { 
-    width: "14.5%", 
-    borderStyle: "dashed", 
-    borderWidth: 0.5 
+  tableCol: {
+    width: "14.5%",
+    borderStyle: "dashed",
+    borderWidth: 0.5
   },
-  tableCellHeader: { 
-    margin: "auto", 
-    marginTop: 5, 
-    fontSize: 12, 
-    fontWeight: 'extrabold' 
+  tableCellHeader: {
+    margin: "auto",
+    marginTop: 5,
+    fontSize: 12,
+    fontWeight: 'extrabold'
   },
-  tableCell: { 
-    margin: "auto", 
-    marginTop: 5, 
-    fontSize: 10, 
-    padding: '10', 
+  tableCell: {
+    margin: "auto",
+    marginTop: 5,
+    fontSize: 10,
+    padding: '10',
     color: '#5b5969'
   },
-  totalSection: { 
-    marginTop: 10, 
-    textAlign: 'right', 
-    display: 'flex', 
-    flexDirection: 'row', 
-    justifyContent: 'space-between', 
-    marginHorizontal: '20', 
-    borderStyle: 'solid', 
-    borderWidth: '0.5', 
-    padding: '10', 
-    borderRadius: '5px', 
-    marginBottom: '20px' 
+  totalSection: {
+    marginTop: 10,
+    textAlign: 'right',
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginHorizontal: '20',
+    borderStyle: 'solid',
+    borderWidth: '0.5',
+    padding: '10',
+    borderRadius: '5px',
+    marginBottom: '20px'
   },
-  totalText: { 
-    fontSize: 12, 
-    fontWeight: 'bold', 
-    marginRight: '25', 
-    color: '#5b5969' 
+  totalText: {
+    fontSize: 12,
+    fontWeight: 'bold',
+    marginRight: '25',
+    color: '#5b5969'
   },
 });
 
@@ -114,7 +114,6 @@ const PdfConsumoMaterial = ({ data, mes, ano }) => {
   // Calcular totales
   const totalCantidad = data.reduce((acc, registro) => acc + parseFloat(registro.Cantidad || 0), 0).toFixed(2);
   const totalCosto = data.reduce((acc, registro) => acc + parseFloat(registro.Costo || 0), 0).toFixed(2);
-  const totalBase = data.reduce((acc, registro) => acc + parseFloat(registro.Base || 0), 0).toFixed(2);
 
   // Nombres de meses
   const monthNames = [
@@ -178,8 +177,7 @@ const PdfConsumoMaterial = ({ data, mes, ano }) => {
               const cantidad = parseFloat(registro.Cantidad || 0);
               const costo = parseFloat(registro.Costo || 0);
               const base = parseFloat(registro.Base || 0);
-              const fecha = new Date(registro.Fecha).toLocaleDateString();
-              
+
               return (
                 <View style={styles.tableRow} key={index} wrap={false}>
                   <View style={styles.tableCol}>
@@ -217,6 +215,13 @@ const PdfConsumoMaterial = ({ data, mes, ano }) => {
       </Page>
     </Document>
   );
+};
+
+
+PdfConsumoMaterial.propTypes = {
+  data: registros,
+  mes: numeroOTexto,
+  ano: numeroOTexto
 };
 
 export default PdfConsumoMaterial;

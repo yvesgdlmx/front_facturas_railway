@@ -1,4 +1,3 @@
-import React from 'react';
 import { Page, Text, View, Document, StyleSheet, Image } from '@react-pdf/renderer';
 import { parseISO, format } from 'date-fns';
 import { enUS } from 'date-fns/locale';
@@ -108,62 +107,62 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFF'
   },
   // Se configuran 8 columnas (ancho: 12.5% cada una) para la tabla incluida la columna de Click Fee.
-  table: { 
-    display: "table", 
-    width: "auto", 
-    margin: "40px 20px" 
+  table: {
+    display: "table",
+    width: "auto",
+    margin: "40px 20px"
   },
-  tableRow: { 
-    flexDirection: "row" 
+  tableRow: {
+    flexDirection: "row"
   },
-  tableColHeader: { 
-    width: "12.5%", 
-    borderStyle: 'dashed', 
-    borderWidth: 0.5, 
-    backgroundColor: "#04acec", 
-    padding: '10', 
-    color: '#fff', 
-    fontWeight: 'bold' 
+  tableColHeader: {
+    width: "12.5%",
+    borderStyle: 'dashed',
+    borderWidth: 0.5,
+    backgroundColor: "#04acec",
+    padding: '10',
+    color: '#fff',
+    fontWeight: 'bold'
   },
-  tableCol: { 
-    width: "12.5%", 
-    borderStyle: "dashed", 
-    borderWidth: 0.5 
+  tableCol: {
+    width: "12.5%",
+    borderStyle: "dashed",
+    borderWidth: 0.5
   },
-  tableCellHeader: { 
-    margin: "auto", 
-    marginTop: 5, 
-    fontSize: 12, 
-    fontWeight: 'extrabold' 
+  tableCellHeader: {
+    margin: "auto",
+    marginTop: 5,
+    fontSize: 12,
+    fontWeight: 'extrabold'
   },
-  tableCell: { 
-    margin: "auto", 
-    marginTop: 5, 
-    fontSize: 10, 
-    padding: '10', 
+  tableCell: {
+    margin: "auto",
+    marginTop: 5,
+    fontSize: 10,
+    padding: '10',
     color: '#5b5969'
   },
-  totalSection: { 
-    marginTop: 10, 
-    textAlign: 'right', 
-    display: 'flex', 
-    flexDirection: 'row', 
-    justifyContent: 'space-between', 
-    marginHorizontal: '20', 
-    borderStyle: 'solid', 
-    borderWidth: '0.5', 
-    padding: '10', 
-    borderRadius: '5px', 
-    marginBottom: '20px' 
+  totalSection: {
+    marginTop: 10,
+    textAlign: 'right',
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginHorizontal: '20',
+    borderStyle: 'solid',
+    borderWidth: '0.5',
+    padding: '10',
+    borderRadius: '5px',
+    marginBottom: '20px'
   },
-  totalText: { 
-    fontSize: 12, 
-    fontWeight: 'bold', 
-    marginRight: '25', 
-    color: '#5b5969' 
+  totalText: {
+    fontSize: 12,
+    fontWeight: 'bold',
+    marginRight: '25',
+    color: '#5b5969'
   },
 });
-const PdfCobrados = ({ data }) => {
+const crearPdfCobrados = data => {
   // Calcular totales de cada campo
   const totalLensPrice = data.reduce((acc, registro) => acc + parseFloat(registro.LensPrice || 0), 0).toFixed(2);
   const totalCoatingsPrice = data.reduce((acc, registro) => acc + parseFloat(registro.CoatingsPrice || 0), 0).toFixed(2);
@@ -177,9 +176,14 @@ const PdfCobrados = ({ data }) => {
     const firstRecordDate = parseISO(data[0].ShipDate);
     formattedDate = format(firstRecordDate, 'yyyy-MM', { locale: enUS });
   }
+  // Dividir el mes evita que el motor recalcule todas las filas en cada salto de página.
+  const bloques = [];
+  for (let i = 0; i < data.length; i += 60) bloques.push(data.slice(i, i + 60));
   return (
     <Document>
-      <Page size="A4" style={styles.page}>
+      {bloques.map((filas, bloque) => (
+      <Page key={bloque} size="A4" style={styles.page}>
+        {bloque === 0 && <>
         {/* Encabezado con logo e información de la fecha */}
         <View style={styles.prueba}>
           <View style={styles.border}>
@@ -196,12 +200,13 @@ const PdfCobrados = ({ data }) => {
         {/* Texto descriptivo */}
         <View>
           <Text style={[styles.prueba__p, styles.padding, styles.mt, styles.mb, styles.ml]}>
-            {data.length > 0 && data[0].ShipDate 
+            {data.length > 0 && data[0].ShipDate
               ? `The following values represent the sales data for ${format(parseISO(data[0].ShipDate), 'MMMM', { locale: enUS })} ${format(parseISO(data[0].ShipDate), 'yyyy')}.`
               : 'No data available.'}
           </Text>
         </View>
         {/* Tabla de datos con la columna adicional "Click Fee" */}
+        </>}
         <View style={styles.section}>
           <View style={styles.table}>
             <View style={styles.tableRow}>
@@ -230,7 +235,7 @@ const PdfCobrados = ({ data }) => {
                 <Text style={styles.tableCellHeader}>Click Fee</Text>
               </View>
             </View>
-            {data.map((registro, index) => {
+            {filas.map((registro, index) => {
               const lensPrice = parseFloat(registro.LensPrice || 0);
               const coatingsPrice = parseFloat(registro.CoatingsPrice || 0);
               const tintPrice = parseFloat(registro.TintPrice || 0);
@@ -267,14 +272,16 @@ const PdfCobrados = ({ data }) => {
           </View>
         </View>
         {/* Sección de totales, incluyendo Total Click Fee y Grand Total sumado */}
-        <View style={styles.totalSection}>
+        {bloque === bloques.length - 1 && <View style={styles.totalSection}>
           <Text style={styles.totalText}>Total Coatings: ${totalCoatingsPrice} -</Text>
           <Text style={styles.totalText}>Total Tint: ${totalTintPrice} -</Text>
           <Text style={styles.totalText}>Total Click Fee: ${totalClickFee} -</Text>
           <Text style={styles.totalText}>Grand Total: ${grandTotal}</Text>
-        </View>
+        </View>}
       </Page>
+      ))}
     </Document>
   );
 };
-export default PdfCobrados;
+
+export default crearPdfCobrados;

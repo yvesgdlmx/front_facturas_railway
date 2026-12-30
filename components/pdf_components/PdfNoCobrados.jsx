@@ -1,4 +1,3 @@
-import React from 'react';
 import { Page, Text, View, Document, StyleSheet, Image } from '@react-pdf/renderer';
 import { parseISO, format } from 'date-fns';
 import { enUS } from 'date-fns/locale';
@@ -175,7 +174,7 @@ const styles = StyleSheet.create({
     color: '#5b5969'
   },
 });
-const PdfNoCobrados = ({ data }) => {
+const crearPdfNoCobrados = data => {
   // Calcular totales
   const totalLensPrice = data.reduce((acc, registro) => acc + parseFloat(registro.LensPrice || 0), 0).toFixed(2);
   const totalCoatingsPrice = data.reduce((acc, registro) => acc + parseFloat(registro.CoatingsPrice || 0), 0).toFixed(2);
@@ -187,10 +186,15 @@ const PdfNoCobrados = ({ data }) => {
     const firstRecordDate = parseISO(data[0].ShipDate);
     formattedDate = format(firstRecordDate, 'yyyy-MM', { locale: enUS });
   }
-  
+
+  // Dividir el mes evita que el motor recalcule todas las filas en cada salto de página.
+  const bloques = [];
+  for (let i = 0; i < data.length; i += 60) bloques.push(data.slice(i, i + 60));
   return (
     <Document>
-      <Page size="A4" style={styles.page}>
+      {bloques.map((filas, bloque) => (
+      <Page key={bloque} size="A4" style={styles.page}>
+        {bloque === 0 && <>
         {/* Encabezado con logo e información de la fecha */}
         <View style={styles.prueba}>
           <View style={styles.border}>
@@ -207,12 +211,13 @@ const PdfNoCobrados = ({ data }) => {
         {/* Texto descriptivo */}
         <View>
           <Text style={[styles.prueba__p, styles.padding, styles.mt, styles.mb, styles.ml]}>
-            {data.length > 0 && data[0].ShipDate 
+            {data.length > 0 && data[0].ShipDate
               ? `The following values represent the sales data for ${format(parseISO(data[0].ShipDate), 'MMMM', { locale: enUS })} ${format(parseISO(data[0].ShipDate), 'yyyy')}.`
               : 'No data available.'}
           </Text>
         </View>
         {/* Tabla de datos con la nueva columna "Click Fee" */}
+        </>}
         <View style={styles.section}>
           <View style={styles.table}>
             <View style={styles.tableRow}>
@@ -241,7 +246,7 @@ const PdfNoCobrados = ({ data }) => {
                 <Text style={styles.tableCellHeader}>Click Fee</Text>
               </View>
             </View>
-            {data.map((registro, index) => {
+            {filas.map((registro, index) => {
               const lensPrice = parseFloat(registro.LensPrice || 0);
               const coatingsPrice = parseFloat(registro.CoatingsPrice || 0);
               const tintPrice = parseFloat(registro.TintPrice || 0);
@@ -278,14 +283,16 @@ const PdfNoCobrados = ({ data }) => {
           </View>
         </View>
         {/* Sección de totales, incluyendo Total Click Fee */}
-        <View style={styles.totalSection}>
+        {bloque === bloques.length - 1 && <View style={styles.totalSection}>
           <Text style={styles.totalText}>Total Coatings: ${totalCoatingsPrice} -</Text>
           <Text style={styles.totalText}>Total Tint: ${totalTintPrice} -</Text>
           <Text style={styles.totalText}>Total Lens: ${totalLensPrice} -</Text>
           <Text style={styles.totalText}>Total Click Fee: ${totalClickFee}</Text>
-        </View>
+        </View>}
       </Page>
+      ))}
     </Document>
   );
 };
-export default PdfNoCobrados;
+
+export default crearPdfNoCobrados;
