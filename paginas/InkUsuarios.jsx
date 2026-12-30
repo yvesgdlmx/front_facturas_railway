@@ -45,7 +45,7 @@ const InkUsuarios = ({ idActual }) => {
     modificar(async () => {
       await clienteAxios.post('/usuarios', datos);
       formulario.reset();
-    }, 'Cuenta creada. El usuario deberá cambiar su contraseña al entrar.');
+    }, 'Cuenta creada. El usuario ya puede iniciar sesión.');
   };
 
   const cambiarEstado = cuenta => {
@@ -65,11 +65,7 @@ const InkUsuarios = ({ idActual }) => {
           <label className="campo-acceso">Nombre<input name="nombre" required maxLength={100} placeholder="Nombre completo" /></label>
           <label className="campo-acceso">Correo electrónico<input name="correo" type="email" required maxLength={254}
             autoCapitalize="none" placeholder="nombre@empresa.com" /></label>
-          <label className="campo-acceso">Rol<select name="rol">
-            <option value="usuario">Usuario</option><option value="admin">Administrador</option>
-          </select></label>
-          <CampoClave nueva etiqueta="Contraseña temporal" />
-          <small>Solo los administradores pueden gestionar cuentas.</small>
+          <CampoClave nueva etiqueta="Contraseña" />
           <button className="primario-acceso" disabled={guardando}><FiUserPlus />Crear usuario</button>
         </form>
         <section className="cuentas">
@@ -77,7 +73,7 @@ const InkUsuarios = ({ idActual }) => {
           {cargando ? <p>Cargando…</p> : usuarios.map(cuenta => (
             <div className="fila-cuenta" key={cuenta.id}>
               <div><strong>{cuenta.nombre}</strong><p>{cuenta.correo} · {cuenta.rol === 'admin' ? 'Administrador' : 'Usuario'}</p></div>
-              <span>{!cuenta.activo ? 'Inactivo' : cuenta.temporal ? 'Primer acceso pendiente' : 'Activo'}</span>
+              <span>{cuenta.activo ? 'Activo' : 'Inactivo'}</span>
               {cuenta.id === idActual ? <span>Tu cuenta</span> :
                 <button disabled={guardando} onClick={() => cambiarEstado(cuenta)}>{cuenta.activo ? 'Desactivar' : 'Activar'}</button>}
             </div>

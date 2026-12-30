@@ -68,12 +68,12 @@ function App() {
   };
 
   if (cargando) return <div className="verificando" role="status">Verificando sesión…</div>;
-  if (token || !cuenta || cuenta.temporal) {
-    return <InkLogin key={token ? 'recuperar' : cuenta?.id || 'login'} cuenta={token ? null : cuenta}
+  if (token || !cuenta) {
+    return <InkLogin key={token ? 'recuperar' : 'login'}
       token={token} terminar={cambio => {
         if (cambio) { setCuenta(null); informar('Contraseña actualizada. Inicia sesión con tu nueva contraseña.'); }
         setToken(null);
-      }} aviso={aviso} salir={salir}
+      }} aviso={aviso}
       alEntrar={datos => { informar(''); setCuenta(datos); }} />;
   }
   return (
