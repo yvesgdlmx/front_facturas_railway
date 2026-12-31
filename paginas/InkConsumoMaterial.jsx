@@ -36,12 +36,12 @@ const InkConsumoMaterial = () => {
   // Mapeo de columnas para la búsqueda
   const mapeoColumnas = {
     material: "Material",
-    capa: "Capa",
+    capa: "Coating",
     sku: "SKU",
     base: "Base",
-    tipo: "Tipo",
-    cantidad: "Cantidad",
-    costo: "Costo"
+    tipo: "Type",
+    cantidad: "Quantity",
+    costo: "Cost"
   };
 
   // Manejadores para los select y el input de búsqueda
@@ -116,15 +116,15 @@ const InkConsumoMaterial = () => {
   return (
     <div className="reporte">
       <div className="encabezado">
-        <h1>Consumo de material</h1>
+        <h1>Material usage</h1>
         <Periodo mes={mes} ano={ano} onMesChange={manejarCambioMes} onAnoChange={manejarCambioAno} />
       </div>
-      {fallo && <p role="alert">No se pudo cargar el período. Revisa la conexión y <button onClick={() => reintentar(n => n + 1)}>vuelve a intentarlo</button>.</p>}
+      {fallo && <p role="alert">Unable to load data for this period. Check your connection and <button onClick={() => reintentar(n => n + 1)}>try again</button>.</p>}
       <div className="encabezado">
-        <h2>Consumos</h2>
+        <h2>Usage</h2>
         <div className="acciones">
-          <Descarga documento={<PdfConsumoMaterial data={datosPdf} mes={mes} ano={ano} />} archivo={`consumo_material_${mes}_${ano}.pdf`}
-            disponible={!cargando && !fallo && datosPdf?.length > 0} texto="Descargar PDF" />
+          <Descarga documento={<PdfConsumoMaterial data={datosPdf} mes={mes} ano={ano} />} archivo={`material_usage_${mes}_${ano}.pdf`}
+            disponible={!cargando && !fallo && datosPdf?.length > 0} texto="Download PDF" />
         </div>
       </div>
       <TablaConsumoMaterial

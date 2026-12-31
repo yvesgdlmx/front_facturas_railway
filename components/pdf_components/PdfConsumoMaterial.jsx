@@ -117,8 +117,8 @@ const PdfConsumoMaterial = ({ data, mes, ano }) => {
 
   // Nombres de meses
   const monthNames = [
-    'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-    'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
   ];
 
   const nombreMes = monthNames[parseInt(mes, 10) - 1];
@@ -133,7 +133,7 @@ const PdfConsumoMaterial = ({ data, mes, ano }) => {
               <Image src="/img/logo_real.png" style={styles.prueba__img} />
               <View style={styles.prueba__datos}>
                 <Text style={styles.prueba__p}>
-                  Período: <Text style={styles.prueba__span}>{nombreMes} {ano}</Text>
+                  Period: <Text style={styles.prueba__span}>{nombreMes} {ano}</Text>
                 </Text>
               </View>
             </View>
@@ -143,7 +143,7 @@ const PdfConsumoMaterial = ({ data, mes, ano }) => {
         {/* Texto descriptivo */}
         <View>
           <Text style={[styles.prueba__p, styles.padding, styles.mt, styles.mb, styles.ml]}>
-            {`Reporte de consumo de material correspondiente al período de ${nombreMes} ${ano}.`}
+            {`Material usage report for ${nombreMes} ${ano}.`}
           </Text>
         </View>
 
@@ -155,7 +155,7 @@ const PdfConsumoMaterial = ({ data, mes, ano }) => {
                 <Text style={styles.tableCellHeader}>Material</Text>
               </View>
               <View style={styles.tableColHeader}>
-                <Text style={styles.tableCellHeader}>Capa</Text>
+                <Text style={styles.tableCellHeader}>Coating</Text>
               </View>
               <View style={styles.tableColHeader}>
                 <Text style={styles.tableCellHeader}>SKU</Text>
@@ -164,13 +164,13 @@ const PdfConsumoMaterial = ({ data, mes, ano }) => {
                 <Text style={styles.tableCellHeader}>Base</Text>
               </View>
               <View style={styles.tableColHeader}>
-                <Text style={styles.tableCellHeader}>Tipo</Text>
+                <Text style={styles.tableCellHeader}>Type</Text>
               </View>
               <View style={styles.tableColHeader}>
-                <Text style={styles.tableCellHeader}>Cantidad</Text>
+                <Text style={styles.tableCellHeader}>Quantity</Text>
               </View>
               <View style={styles.tableColHeader}>
-                <Text style={styles.tableCellHeader}>Costo</Text>
+                <Text style={styles.tableCellHeader}>Cost</Text>
               </View>
             </View>
             {data.map((registro, index) => {
@@ -209,8 +209,8 @@ const PdfConsumoMaterial = ({ data, mes, ano }) => {
 
         {/* Totales */}
         <View style={styles.totalSection}>
-          <Text style={styles.totalText}>Total Cantidad: {totalCantidad} -</Text>
-          <Text style={styles.totalText}>Total Costo: ${totalCosto}</Text>
+          <Text style={styles.totalText}>Total quantity: {totalCantidad} -</Text>
+          <Text style={styles.totalText}>Total cost: ${totalCosto}</Text>
         </View>
       </Page>
     </Document>

@@ -1,3 +1,4 @@
+import { formatoFecha } from '../components/formatoFecha.js';
 import { useState, useEffect } from 'react';
 import Periodo from '../components/Periodo';
 import { useLocation } from 'react-router-dom';
@@ -109,7 +110,8 @@ const InkFacturasPorDia = () => {
     if (textoBusqueda.trim() === "") return true;
     const key = mapeoColumnas[columnaBusqueda];
     if (registro[key] !== undefined) {
-      return String(registro[key]).toLowerCase().includes(textoBusqueda.toLowerCase());
+      return String(registro[key]).toLowerCase().includes(textoBusqueda.toLowerCase()) ||
+        (key === 'fecha' && formatoFecha(registro[key]).includes(textoBusqueda));
     }
     return false;
   });
@@ -132,10 +134,10 @@ const InkFacturasPorDia = () => {
   return (
     <div className="reporte">
       <div className="encabezado">
-        <h1>Resumen</h1>
+        <h1>Overview</h1>
         <Periodo mes={mes} ano={ano} onMesChange={manejarCambioMes} onAnoChange={manejarCambioAno} />
       </div>
-      {fallo && <p role="alert">No se pudo cargar el período. Revisa la conexión y <button onClick={() => reintentar(n => n + 1)}>vuelve a intentarlo</button>.</p>}
+      {fallo && <p role="alert">Unable to load data for this period. Check your connection and <button onClick={() => reintentar(n => n + 1)}>try again</button>.</p>}
       {/* Totales */}
       <Totales pendiente={cargando || fallo}
         totalLensPrice={totalLensPrice}
@@ -145,12 +147,12 @@ const InkFacturasPorDia = () => {
         totalGeneral={totalGeneral}
       />
       <div className="encabezado">
-        <h2>Facturas</h2>
+        <h2>Invoices</h2>
         <div className="acciones">
-          <DescargaFacturas tipo="detallado" datos={totalesPorDia} archivo={`ventas_detallado_${ano}_${mes}.pdf`}
-            disponible={!cargando && !fallo && totalesPorDia?.length > 0} texto="PDF detallado" />
-          <DescargaFacturas tipo="global" datos={totalesPorDia} archivo={`ventas_globales_${ano}_${mes}.pdf`}
-            disponible={!cargando && !fallo && totalesPorDia?.length > 0} texto="PDF global" />
+          <DescargaFacturas tipo="detallado" datos={totalesPorDia} archivo={`detailed_sales_${ano}_${mes}.pdf`}
+            disponible={!cargando && !fallo && totalesPorDia?.length > 0} texto="Detailed PDF" />
+          <DescargaFacturas tipo="global" datos={totalesPorDia} archivo={`sales_summary_${ano}_${mes}.pdf`}
+            disponible={!cargando && !fallo && totalesPorDia?.length > 0} texto="Summary PDF" />
         </div>
       </div>
       {/* Vista de tabla para pantallas medianas y grandes */}

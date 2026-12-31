@@ -4,8 +4,8 @@ import { FiDownload, FiLoader } from 'react-icons/fi';
 
 const Descarga = ({ documento, archivo, texto, disponible }) => disponible ? (
   <PDFDownloadLink document={documento} fileName={archivo} className="descarga">
-    {({loading, error}) => error ? 'Error al generar PDF' : loading
-      ? <><FiLoader className="animate-spin" />Preparando PDF</>
+    {({loading, error}) => error ? 'Unable to generate PDF' : loading
+      ? <><FiLoader className="animate-spin" />Preparing PDF</>
       : <><FiDownload />{texto}</>}
   </PDFDownloadLink>
 ) : <button className="descarga" disabled><FiDownload />{texto}</button>;

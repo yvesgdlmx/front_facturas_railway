@@ -1,3 +1,4 @@
+import { formatoFecha } from '../formatoFecha.js';
 import { formatoImporte } from '../formatoImporte';
 import { propiedadesResultados } from '../propiedades';
 import Filtros from '../Filtros';
@@ -39,12 +40,12 @@ const ListaFacturas = ({
               return (
                 <div key={indice} className="registro-movil">
                   {/* Encabezado con fecha */}
-                  <h2>{registro.ShipDate?.split('T')[0]}</h2>
+                  <h2>{formatoFecha(registro.ShipDate)}</h2>
                   {/* Cuerpo del card en dos columnas */}
                   <div className="p-4">
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <span className="etiqueta">Paciente:</span>
+                        <span className="etiqueta">Patient:</span>
                         <span className="valor">{registro.Patient || 'N/A'}</span>
                       </div>
                       <div>
@@ -56,7 +57,7 @@ const ListaFacturas = ({
                         <span className="valor">{formatoImporte(precioTint)}</span>
                       </div>
                       <div>
-                        <span className="etiqueta">Poder:</span>
+                        <span className="etiqueta">Power:</span>
                         <span className="valor">{registro.Poder || 'N/A'}</span>
                       </div>
                       <div>
@@ -78,14 +79,14 @@ const ListaFacturas = ({
             })
           ) : (
             <div className="text-center text-gray-500 py-4">
-              {fallo ? "Datos no disponibles" : textoBusqueda ? "Sin coincidencias" : "Sin registros para este período"}
+              {fallo ? "Data unavailable" : textoBusqueda ? "No matches" : "No records for this period"}
             </div>
           )}
         </div>
       )}
       {totalPaginas > 0 && <div className="mt-4 flex flex-col items-center">
         <div className="text-sm text-gray-600 mb-2">
-          Mostrando {registrosActuales.length > 0 ? `${indicePrimerRegistro + 1} - ${Math.min(indiceUltimoRegistro, totalRegistros)}` : "0"} de {totalRegistros} registros
+          Showing {registrosActuales.length > 0 ? `${indicePrimerRegistro + 1} - ${Math.min(indiceUltimoRegistro, totalRegistros)}` : "0"} of {totalRegistros} records
         </div>
         {/* Paginación simplificada para mobile */}
         <div className="flex items-center space-x-2">
@@ -94,17 +95,17 @@ const ListaFacturas = ({
             disabled={paginaActual === 1}
             className={`px-3 py-1 border rounded text-sm ${paginaActual === 1 ? "opacity-50 cursor-not-allowed" : "hover:bg-blue-500 hover:text-white"}`}
           >
-            Anterior
+            Previous
           </button>
           <span className="text-sm text-gray-600">
-            Página {paginaActual} de {totalPaginas}
+            Page {paginaActual} of {totalPaginas}
           </span>
           <button
             onClick={() => paginar(paginaActual + 1)}
             disabled={paginaActual >= totalPaginas}
             className={`px-3 py-1 border rounded text-sm ${paginaActual >= totalPaginas ? "opacity-50 cursor-not-allowed" : "hover:bg-blue-500 hover:text-white"}`}
           >
-            Siguiente
+            Next
           </button>
         </div>
       </div>}

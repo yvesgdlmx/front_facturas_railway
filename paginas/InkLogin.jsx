@@ -19,7 +19,7 @@ const InkLogin = ({ alEntrar, aviso, token, terminar }) => {
     e.preventDefault();
     if (enviando) return;
     const { correo, password, confirmar } = Object.fromEntries(new FormData(e.currentTarget));
-    if (token && password !== confirmar) return setError('Las contraseñas nuevas no coinciden.');
+    if (token && password !== confirmar) return setError('The new passwords do not match.');
     setEnviando(true);
     setError('');
     try {
@@ -36,7 +36,7 @@ const InkLogin = ({ alEntrar, aviso, token, terminar }) => {
       const { data } = await clienteAxios.post('/usuarios/login', { correo, password });
       alEntrar(data);
     } catch (err) {
-      setError(err.response?.data?.message || 'No se pudo conectar con el servidor.');
+      setError(err.response?.data?.message || 'Unable to connect to the server.');
     } finally {
       setEnviando(false);
     }
@@ -46,18 +46,18 @@ const InkLogin = ({ alEntrar, aviso, token, terminar }) => {
       <section className="panel-acceso">
         <form key={recuperar ? 'recuperar' : 'acceso'} className="formulario-acceso" onSubmit={enviar}>
           <img className="firma-acceso" src="/img/satx-lab.svg" alt="SATX LAB" width="162" height="45" />
-          <h1>{recuperar ? 'Recuperar contraseña' : token ? 'Nueva contraseña' : 'Iniciar sesión'}</h1>
-          <p>{recuperar ? 'Ingresa el correo registrado por tu administrador.' :
-            token ? 'Elige una contraseña de al menos 12 caracteres.' :
-            'Accede a tu cuenta de Facturación INK.'}</p>
+          <h1>{recuperar ? 'Reset password' : token ? 'New password' : 'Sign in'}</h1>
+          <p>{recuperar ? 'Enter the email address registered by your administrator.' :
+            token ? 'Choose a password with at least 12 characters.' :
+            'Sign in to your SATX LAB account.'}</p>
           {token ? <>
-            <CampoClave nueva etiqueta="Nueva contraseña" />
-            <CampoClave nueva nombre="confirmar" etiqueta="Confirma la nueva contraseña" />
+            <CampoClave nueva etiqueta="New password" />
+            <CampoClave nueva nombre="confirmar" etiqueta="Confirm new password" />
           </> : <>
-            <label className="campo-acceso">Correo electrónico
+            <label className="campo-acceso">Email address
               <span className="entrada-acceso"><FiMail />
                 <input type="email" name="correo" autoComplete="username" autoCapitalize="none"
-                  placeholder="nombre@empresa.com" maxLength={254} required />
+                  placeholder="name@company.com" maxLength={254} required />
               </span>
             </label>
             {!recuperar && <CampoClave />}
@@ -66,12 +66,12 @@ const InkLogin = ({ alEntrar, aviso, token, terminar }) => {
           {!error && (mensaje || (!recuperar && !token && aviso)) &&
             <div role="status" className="aviso-cuenta">{mensaje || aviso}</div>}
           {!mensaje && <button className="primario-acceso" disabled={enviando}>
-            {enviando ? 'Procesando…' : recuperar ? 'Enviar enlace' : token ? 'Guardar contraseña' : 'Iniciar sesión'} <FiArrowRight />
+            {enviando ? 'Processing…' : recuperar ? 'Send reset link' : token ? 'Save password' : 'Sign in'} <FiArrowRight />
           </button>}
           <button type="button" disabled={enviando} className="texto-acceso" onClick={cambiarVista}>
-            {recuperar || token ? 'Volver a iniciar sesión' : '¿Olvidaste tu contraseña?'}
+            {recuperar || token ? 'Back to sign in' : 'Forgot your password?'}
           </button>
-          {!recuperar && !token && <small>Para solicitar acceso, contacta al administrador.</small>}
+          {!recuperar && !token && <small>Contact your administrator to request access.</small>}
         </form>
       </section>
     </div>

@@ -42,7 +42,7 @@ function App() {
     clienteAxios.get('/usuarios/perfil', { signal: control.signal })
       .then(({ data }) => setCuenta(data))
       .catch(error => {
-        if (!control.signal.aborted && error.response?.status !== 401) informar('No se pudo verificar la sesión.');
+        if (!control.signal.aborted && error.response?.status !== 401) informar('Unable to verify your session.');
       })
       .finally(() => { if (!control.signal.aborted) verificar(false); });
     return () => {
@@ -63,22 +63,22 @@ function App() {
       setCuenta(null);
       informar('');
     } catch (error) {
-      if (error.response?.status !== 401) informar('No se pudo cerrar la sesión. Vuelve a intentarlo.');
+      if (error.response?.status !== 401) informar('Unable to sign out. Try again.');
     }
   };
 
-  if (cargando) return <div className="verificando" role="status">Verificando sesión…</div>;
+  if (cargando) return <div className="verificando" role="status">Checking your session…</div>;
   if (token || !cuenta) {
     return <InkLogin key={token ? 'recuperar' : 'login'}
       token={token} terminar={cambio => {
-        if (cambio) { setCuenta(null); informar('Contraseña actualizada. Inicia sesión con tu nueva contraseña.'); }
+        if (cambio) { setCuenta(null); informar('Password updated. Sign in with your new password.'); }
         setToken(null);
       }} aviso={aviso}
       alEntrar={datos => { informar(''); setCuenta(datos); }} />;
   }
   return (
     <Router>
-      <Suspense fallback={<div>Cargando...</div>}>
+      <Suspense fallback={<div>Loading...</div>}>
         <Routes>
           <Route path='/' element={<Layout cuenta={cuenta} salir={salir} aviso={aviso} />}>
             <Route path="/envios" element={<InkEnvios />} />

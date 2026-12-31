@@ -1,3 +1,4 @@
+import { formatoFecha } from '../formatoFecha.js';
 import { formatoImporte } from '../formatoImporte';
 import { propiedadesResultados } from '../propiedades';
 import Filtros from '../Filtros';
@@ -31,7 +32,7 @@ const TablaFacturas = ({
       botones.push(
         <button
           key="first"
-          aria-label="Primera página"
+          aria-label="First page"
           onClick={() => paginar(1)}
           className="px-3 py-1 border border-gray-300 rounded text-sm transition duration-500 hover:bg-blue-500 hover:text-white"
         >
@@ -43,7 +44,7 @@ const TablaFacturas = ({
     botones.push(
       <button
         key="prev"
-          aria-label="Página anterior"
+          aria-label="Previous page"
         onClick={() => paginar(paginaActual - 1)}
         className={`px-3 py-1 border border-gray-300 rounded text-sm transition duration-500 ${
           paginaActual === 1 ? "opacity-50 cursor-not-allowed" : "hover:bg-blue-500 hover:text-white"
@@ -85,7 +86,7 @@ const TablaFacturas = ({
     botones.push(
       <button
         key="next"
-          aria-label="Página siguiente"
+          aria-label="Next page"
         onClick={() => paginar(paginaActual + 1)}
         className={`px-3 py-1 border border-gray-300 rounded text-sm transition duration-500 ${
           paginaActual >= totalPaginas ? "opacity-50 cursor-not-allowed" : "hover:bg-blue-500 hover:text-white"
@@ -100,7 +101,7 @@ const TablaFacturas = ({
       botones.push(
         <button
           key="last"
-          aria-label="Última página"
+          aria-label="Last page"
           onClick={() => paginar(totalPaginas)}
           className="px-3 py-1 border border-gray-300 rounded text-sm transition duration-500 hover:bg-blue-500 hover:text-white"
         >
@@ -121,11 +122,11 @@ const TablaFacturas = ({
         <div className="tabla"><table>
           <thead>
             <tr>
-              <th scope="col">Fecha</th>
-              <th scope="col" className="paciente">Paciente</th>
+              <th scope="col">Date</th>
+              <th scope="col" className="paciente">Patient</th>
               <th scope="col">Coatings Total</th>
               <th scope="col">Tint Total</th>
-              <th scope="col">Poder</th>
+              <th scope="col">Power</th>
               <th scope="col">TAT</th>
               <th scope="col">Lens Total</th>
               <th scope="col">Click Fee</th>
@@ -140,7 +141,7 @@ const TablaFacturas = ({
                 const clickFee = parseFloat(registro.click_fee || 0);
                 return (
                   <tr key={indice}>
-                    <td>{registro.ShipDate?.split('T')[0]}</td>
+                    <td>{formatoFecha(registro.ShipDate)}</td>
                     <td className="paciente">{registro.Patient || 'N/A'}</td>
                     <td>{formatoImporte(precioCoatings)}</td>
                     <td>{formatoImporte(precioTint)}</td>
@@ -153,7 +154,7 @@ const TablaFacturas = ({
               })
             ) : (
               <tr>
-                <td colSpan="8" className="py-4 text-gray-500">{fallo ? "Datos no disponibles" : textoBusqueda ? "Sin coincidencias" : "Sin registros para este período"}</td>
+                <td colSpan="8" className="py-4 text-gray-500">{fallo ? "Data unavailable" : textoBusqueda ? "No matches" : "No records for this period"}</td>
               </tr>
             )}
           </tbody>
@@ -162,7 +163,7 @@ const TablaFacturas = ({
       {/* Información y paginación */}
       {totalPaginas > 0 && <div className="mt-4 flex items-center justify-between">
         <div className="text-sm text-gray-600">
-          Mostrando {registrosActuales.length > 0 ? `${indicePrimerRegistro + 1} - ${Math.min(indiceUltimoRegistro, totalRegistros)}` : "0"} de {totalRegistros} registros
+          Showing {registrosActuales.length > 0 ? `${indicePrimerRegistro + 1} - ${Math.min(indiceUltimoRegistro, totalRegistros)}` : "0"} of {totalRegistros} records
         </div>
         <div className="flex items-center space-x-1 text-gray-500">
           {generarBotonesPaginacion()}

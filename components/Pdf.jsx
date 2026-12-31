@@ -1,3 +1,4 @@
+import { formatoFecha } from './formatoFecha.js';
 import { Document, Page, Text, View, Image, StyleSheet } from '@react-pdf/renderer';
 import { parseISO, format } from 'date-fns';
 import { enUS } from 'date-fns/locale';
@@ -166,7 +167,7 @@ const crearPdf = data => {
   });
 
   const formattedDate = data.length > 0
-    ? format(parseISO(data[0].fecha), 'yyyy-MM', { locale: enUS })
+    ? format(parseISO(data[0].fecha), 'MMM yyyy', { locale: enUS })
     : '';
 
   const monthYearText = data.length > 0
@@ -199,7 +200,7 @@ const crearPdf = data => {
           <View style={styles.table}>
             <View style={styles.tableRow}>
               <View style={styles.tableColHeader}>
-                <Text style={styles.tableCellHeader}>Fecha</Text>
+                <Text style={styles.tableCellHeader}>Date</Text>
               </View>
               <View style={styles.tableColHeader}>
                 <Text style={styles.tableCellHeader}>Coatings Totals</Text>
@@ -217,7 +218,7 @@ const crearPdf = data => {
             {dailySums.map((sum, index) => (
               <View style={styles.tableRow} key={index} wrap={false}>
                 <View style={styles.tableCol}>
-                  <Text style={styles.tableCell}>{sum.date}</Text>
+                  <Text style={styles.tableCell}>{formatoFecha(sum.date)}</Text>
                 </View>
                 <View style={styles.tableCol}>
                   <Text style={styles.tableCell}>${sum.totalCoatingsPrice.toFixed(2)}</Text>

@@ -1,3 +1,4 @@
+import { formatoFecha } from '../formatoFecha.js';
 import { Page, Text, View, Document, StyleSheet, Image } from '@react-pdf/renderer';
 import { parseISO, format } from 'date-fns';
 import { enUS } from 'date-fns/locale';
@@ -174,7 +175,7 @@ const crearPdfCobrados = data => {
   let formattedDate = '';
   if (data.length > 0 && data[0].ShipDate) {
     const firstRecordDate = parseISO(data[0].ShipDate);
-    formattedDate = format(firstRecordDate, 'yyyy-MM', { locale: enUS });
+    formattedDate = format(firstRecordDate, 'MMM yyyy', { locale: enUS });
   }
   // Dividir el mes evita que el motor recalcule todas las filas en cada salto de página.
   const bloques = [];
@@ -223,7 +224,7 @@ const crearPdfCobrados = data => {
                 <Text style={styles.tableCellHeader}>Tint</Text>
               </View>
               <View style={styles.tableColHeader}>
-                <Text style={styles.tableCellHeader}>Poder</Text>
+                <Text style={styles.tableCellHeader}>Power</Text>
               </View>
               <View style={styles.tableColHeader}>
                 <Text style={styles.tableCellHeader}>TAT</Text>
@@ -243,7 +244,7 @@ const crearPdfCobrados = data => {
               return (
                 <View style={styles.tableRow} key={index} wrap={false}>
                   <View style={styles.tableCol}>
-                    <Text style={styles.tableCell}>{registro.ShipDate}</Text>
+                    <Text style={styles.tableCell}>{formatoFecha(registro.ShipDate)}</Text>
                   </View>
                   <View style={styles.tableCol}>
                     <Text style={styles.tableCell}>{registro.Patient}</Text>

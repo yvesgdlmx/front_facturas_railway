@@ -3,7 +3,7 @@ import { formatoImporte } from './formatoImporte.js';
 export const conceptos = [
   ['lens', 'Lens'], ['coatings', 'Coatings'], ['clickFee', 'Click Fee'], ['tint', 'Tint']
 ];
-const nombres = 'Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre Noviembre Diciembre'.split(' ');
+const nombres = 'January February March April May June July August September October November December'.split(' ');
 
 // Acumular los importes mensuales en centavos evita diferencias entre el detalle y el año.
 export const importe = valor => valor == null ? '—' :
@@ -22,7 +22,7 @@ export function resumirMeses({ cobrados, mermas }) {
       bruto = 0;
       for (const [clave] of conceptos) {
         const valor = Math.round(Number(fila[clave]) * 100);
-        if (!Number.isSafeInteger(valor)) throw new Error('Importe mensual no válido');
+        if (!Number.isSafeInteger(valor)) throw new Error('Invalid monthly amount');
         datos[clave] = valor;
         bruto += valor;
       }
@@ -32,9 +32,9 @@ export function resumirMeses({ cobrados, mermas }) {
       const valor = calcularMerma(parseFloat(costos[0].suma_cost), parseFloat(costos[0].suma_cost_merm));
       if (Number.isFinite(valor)) merma = Math.round(Number(valor.toFixed(2)) * 100);
     }
-    const estado = !fila && !costos.length ? 'Sin datos' :
-      costos.length > 1 ? 'Mermas duplicadas' : !fila ? 'Faltan cobros' :
-      merma === null ? 'Falta merma' : '';
+    const estado = !fila && !costos.length ? 'No data' :
+      costos.length > 1 ? 'Duplicate breakage records' : !fila ? 'Missing payments' :
+      merma === null ? 'Missing breakage data' : '';
     return { nombre, mes, ...datos, bruto, merma, estado, neto: estado ? null : bruto - merma };
   });
 }

@@ -1,3 +1,4 @@
+import { formatoFecha } from '../components/formatoFecha.js';
 import { calcularTotales } from '../components/totalesFacturas';
 import { useState, useEffect, useMemo } from 'react';
 import Periodo from '../components/Periodo';
@@ -100,7 +101,8 @@ const InkNoCobrados = () => {
   const columna = mapeoColumnas[columnaBusqueda];
   const registrosFiltrados = useMemo(() => {
     if (!busqueda.trim()) return registros;
-    return registros.filter(r => r[columna] && String(r[columna]).toLowerCase().includes(busqueda));
+    return registros.filter(r => r[columna] && (String(r[columna]).toLowerCase().includes(busqueda) ||
+      (columna === 'ShipDate' && formatoFecha(r[columna]).includes(busqueda))));
   }, [registros, columna, busqueda]);
   // Cálculos de paginación
   const totalPaginas = Math.ceil(registrosFiltrados.length / registrosPorPagina);
@@ -120,10 +122,10 @@ const InkNoCobrados = () => {
   return (
     <div className="reporte">
       <div className="encabezado">
-        <h1>Resumen</h1>
+        <h1>Overview</h1>
         <Periodo mes={mes} ano={ano} onMesChange={manejarCambioMes} onAnoChange={manejarCambioAno} />
       </div>
-      {fallo && <p role="alert">No se pudo cargar el período. Revisa la conexión y <button onClick={() => reintentar(n => n + 1)}>vuelve a intentarlo</button>.</p>}
+      {fallo && <p role="alert">Unable to load data for this period. Check your connection and <button onClick={() => reintentar(n => n + 1)}>try again</button>.</p>}
       {/* Sección de Totales */}
       <Totales pendiente={cargando || fallo}
         totalLensPrice={totalLensPrice}
@@ -133,10 +135,10 @@ const InkNoCobrados = () => {
         totalGeneral={totalGeneral}
       />
       <div className="encabezado">
-        <h2>Facturas</h2>
+        <h2>Invoices</h2>
         <div className="acciones">
-          <DescargaFacturas tipo="noCobrados" datos={registros} archivo={`no_cobrados_${ano}_${mes}.pdf`}
-            disponible={!cargando && !fallo && registros?.length > 0} texto="Descargar PDF" />
+          <DescargaFacturas tipo="noCobrados" datos={registros} archivo={`unpaid_${ano}_${mes}.pdf`}
+            disponible={!cargando && !fallo && registros?.length > 0} texto="Download PDF" />
         </div>
       </div>
       {/* Vista de tabla para pantallas medianas y grandes */}

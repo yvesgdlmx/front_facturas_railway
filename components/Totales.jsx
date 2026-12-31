@@ -8,13 +8,13 @@ const Totales = ({ pendiente, totalLensPrice, totalCoatingsPrice, totalTintPrice
     ['Total Coatings', totalCoatingsPrice],
     ['Total Tint', totalTintPrice],
     ['Total Click Fee', totalClickFee],
-    ['Total general', totalGeneral]
+    ['Grand total', totalGeneral]
   ];
   return (
-    <section className="totales" aria-label="Totales del período">
+    <section className="totales" aria-label="Period totals">
       {conceptos.map(([nombre, valor]) => (
         <article key={nombre}>
-          <strong>{pendiente ? "—" : <>${Number(valor).toLocaleString('es-MX', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</>}</strong>
+          <strong>{pendiente ? "—" : <>${Number(valor).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</>}</strong>
           <span>{nombre}</span>
         </article>
       ))}

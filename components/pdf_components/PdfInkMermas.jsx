@@ -56,27 +56,27 @@ const PdfInkMermas = ({
   return (
     <Document>
       <Page size="A4" style={styles.page}>
-        <Text style={styles.header}>INK - Mermas - {selectedMonth.label}</Text>
+        <Text style={styles.header}>SATX LAB - Breakage - {selectedMonth.label}</Text>
         <View style={styles.container}>
           <View style={styles.section}>
-            <Text style={styles.label}>Suma Cost:</Text>
+            <Text style={styles.label}>Base cost:</Text>
             <Text style={styles.value}>{sumaCost.toFixed(2)}</Text>
           </View>
           <View style={styles.section}>
-            <Text style={styles.label}>Suma Cost Merm:</Text>
+            <Text style={styles.label}>Cost including breakage:</Text>
             <Text style={styles.value}>{sumaCostMerm.toFixed(2)}</Text>
           </View>
           <View style={styles.section}>
-            <Text style={styles.label}>5% de Suma Cost:</Text>
+            <Text style={styles.label}>5% of base cost:</Text>
             <Text style={styles.value}>{fivePercent.toFixed(2)}</Text>
           </View>
           <View style={styles.section}>
-            <Text style={styles.label}>Diferencia (Merm - Cost):</Text>
+            <Text style={styles.label}>Difference (cost including breakage minus base cost):</Text>
             <Text style={styles.value}>{diferencia.toFixed(2)}</Text>
           </View>
           <View style={styles.section}>
-            <Text style={styles.label}>% Diferencia sobre Suma Cost:</Text>
-            <Text style={styles.value}>{Number.isFinite(percentDiferencia) ? percentDiferencia.toFixed(2) + '%' : 'N/D'}</Text>
+            <Text style={styles.label}>Difference as a percentage of base cost:</Text>
+            <Text style={styles.value}>{Number.isFinite(percentDiferencia) ? percentDiferencia.toFixed(2) + '%' : 'N/A'}</Text>
           </View>
           <View style={styles.lastSection}>
             <Text style={styles.label}>Total:</Text>

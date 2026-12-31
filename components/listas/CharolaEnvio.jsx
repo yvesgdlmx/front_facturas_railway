@@ -24,31 +24,31 @@ const CharolaEnvio = ({ nombre, charola, activa, capturando, ocupada, elegir, pe
           <path d="M3 20H21M7 16V4M3 8L7 4 11 8M17 16V4M13 8L17 4 21 8" />
         </svg>}
         <strong>{nombre}</strong>
-        <span>{trabajos.length} {trabajos.length === 1 ? 'trabajo' : 'trabajos'}</span>
+        <span>{trabajos.length} {trabajos.length === 1 ? 'job' : 'jobs'}</span>
         {activa && <FiCheck />}
       </button>
       <div className="lista-trabajos">
         {!trabajos.length ? <button type="button" className="charola-vacia" onClick={elegir} disabled={ocupada}>
-          <PiBarcode />{activa ? 'Escanea el primer trabajo' : 'Seleccionar caja ' + nombre}
+          <PiBarcode />{activa ? 'Scan the first job' : 'Select box ' + nombre}
         </button> :
           <ol reversed>
             {[...trabajos].reverse().map(({ trabajo, fecha_escaneo }, i) => (
               <li key={trabajo}>
                 <span>{trabajos.length - i}</span><strong>{trabajo}</strong>
-                <time>{new Date(fecha_escaneo).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}</time>
-                {!guia && <button type="button" aria-label={'Retirar trabajo ' + trabajo}
+                <time>{new Date(fecha_escaneo).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</time>
+                {!guia && <button type="button" aria-label={'Remove job ' + trabajo}
                   disabled={ocupada} onClick={() => retirar(trabajo)}><FiX /></button>}
               </li>
             ))}
           </ol>}
       </div>
       <div className="acciones-charola">
-        {guia ? <div className="guia-asignada"><div>Guía<strong>{guia}</strong></div>
-            <button type="button" disabled={ocupada} onClick={() => retirar(null)}>Quitar guía</button>
+        {guia ? <div className="guia-asignada"><div>Tracking number<strong>{guia}</strong></div>
+            <button type="button" disabled={ocupada} onClick={() => retirar(null)}>Remove tracking number</button>
           </div>
         : <button type="button" disabled={ocupada || !trabajos.length} onClick={pedirGuia}>
           {!capturando && <PiBarcode />}
-          {capturando ? 'Volver a trabajos' : 'Escanear guía de ' + nombre}
+          {capturando ? 'Back to jobs' : 'Scan tracking number for ' + nombre}
         </button>}
       </div>
     </section>

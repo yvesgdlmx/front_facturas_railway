@@ -11,29 +11,29 @@ const ReciboPendiente = () => <IconoRecibo cobrado={false} />;
 
 const grupos = [
   {
-    titulo: 'Envíos',
+    titulo: 'Shipments',
     enlaces: [
-      ['/envios', 'Preparar envío', FiTruck],
-      ['/envios/historial', 'Historial de envíos', FiArchive]
+      ['/envios', 'Prepare shipment', FiTruck],
+      ['/envios/historial', 'Shipment history', FiArchive]
     ]
   },
   {
-    titulo: 'Facturación',
+    titulo: 'Billing',
     enlaces: [
-      ['/', 'Cobrados', ReciboCobrado],
-      ['/facturacion-ink-nocobrados', 'No cobrados', ReciboPendiente]
+      ['/', 'Paid', ReciboCobrado],
+      ['/facturacion-ink-nocobrados', 'Unpaid', ReciboPendiente]
     ]
   },
   {
-    titulo: 'Reportes',
+    titulo: 'Reports',
     enlaces: [
-      ['/facturacion-ink-agrupacion-diaria', 'Agrupación diaria', PiCalendarDotsDuotone],
-      ['/facturacion-ink-resumen-mensual', 'Resumen mensual', PiChartBarDuotone],
-      ['/facturacion-ink-mermas', 'Mermas', PiChartPieSliceDuotone]
+      ['/facturacion-ink-agrupacion-diaria', 'Daily summary', PiCalendarDotsDuotone],
+      ['/facturacion-ink-resumen-mensual', 'Monthly summary', PiChartBarDuotone],
+      ['/facturacion-ink-mermas', 'Breakage', PiChartPieSliceDuotone]
     ]
   }
 ];
-const enlaceUsuarios = ['/usuarios', 'Usuarios', FiUsers];
+const enlaceUsuarios = ['/usuarios', 'Users', FiUsers];
 
 const Layout = ({ cuenta, salir, aviso }) => {
   const esAdmin = cuenta.rol === 'admin';
@@ -43,7 +43,7 @@ const Layout = ({ cuenta, salir, aviso }) => {
   const [abierto, abrir] = useState(false);
   const [amplio, ampliar] = useState(false);
   const [compacto, contraer] = useState(false);
-  const accion = compacto ? 'Expandir menú lateral' : 'Contraer menú lateral';
+  const accion = compacto ? 'Expand sidebar' : 'Collapse sidebar';
   const [texto, buscar] = useState('');
   const normalizar = valor => valor.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const resultados = reportes.filter(([,nombre]) => normalizar(nombre).includes(normalizar(texto.trim())));
@@ -55,13 +55,13 @@ const Layout = ({ cuenta, salir, aviso }) => {
   );
   return (
     <div className={`aplicacion${amplio ? ' amplio' : ''}${compacto ? ' compacto' : ''}`} onKeyDown={e => e.key === 'Escape' && cerrar()}>
-      {abierto && <button aria-label="Cerrar menú" className="fondo" onClick={cerrar} />}
+      {abierto && <button aria-label="Close menu" className="fondo" onClick={cerrar} />}
       <aside className={abierto ? 'abierto' : ''}>
         <div className="marca">
           <img src="/img/satx-lab.svg#sidebar" alt="SATX LAB" />
-          <button className="menu" aria-label="Cerrar" onClick={cerrar}><FiX /></button>
+          <button className="menu" aria-label="Close" onClick={cerrar}><FiX /></button>
         </div>
-        <nav id="menu-lateral" aria-label="Reportes INK">
+        <nav id="menu-lateral" aria-label="SATX LAB reports">
           {grupos.map(({ titulo, enlaces }) => (
             <details key={titulo + compacto + (enlaces.some(([ruta]) => ruta === pathname) ? pathname : '')} open>
               <summary>{titulo}<FiChevronDown aria-hidden="true" /></summary>
@@ -73,18 +73,18 @@ const Layout = ({ cuenta, salir, aviso }) => {
         <button className="contraer" aria-label={accion} title={accion} aria-expanded={!compacto}
           aria-controls="menu-lateral" onClick={() => contraer(valor => !valor)}>
           <FiSidebar aria-hidden="true" />
-          {!compacto && <><span>Contraer menú</span><FiChevronsLeft aria-hidden="true" /></>}
+          {!compacto && <><span>Collapse menu</span><FiChevronsLeft aria-hidden="true" /></>}
         </button>
       </aside>
       <header>
-        <button className="menu" aria-label="Abrir menú" aria-expanded={abierto} onClick={() => abrir(true)}><FiMenu /></button>
+        <button className="menu" aria-label="Open menu" aria-expanded={abierto} onClick={() => abrir(true)}><FiMenu /></button>
         <div className="buscador" onBlur={e => !e.currentTarget.contains(e.relatedTarget) && buscar('')}>
-          <label className="buscar"><FiSearch /><input type="search" placeholder="Buscar reportes..." aria-label="Buscar reportes" value={texto} onChange={e => buscar(e.target.value)} /></label>
-          {texto && <div className="resultados">{resultados.length ? resultados.map(enlace) : 'Sin resultados'}</div>}
+          <label className="buscar"><FiSearch /><input type="search" placeholder="Search reports..." aria-label="Search reports" value={texto} onChange={e => buscar(e.target.value)} /></label>
+          {texto && <div className="resultados">{resultados.length ? resultados.map(enlace) : 'No results'}</div>}
         </div>
-        <button className="utilidad ampliar" title="Alternar menú lateral" aria-label="Alternar menú lateral" aria-pressed={amplio} onClick={() => ampliar(!amplio)}>{amplio ? <FiMinimize /> : <FiMaximize />}</button>
-        <div className="identidad"><strong>{cuenta.nombre}</strong><span>{esAdmin ? 'Administrador' : 'Usuario'}</span></div>
-        <button className="utilidad salir" onClick={salir} title="Cerrar sesión" aria-label="Cerrar sesión"><FiLogOut /></button>
+        <button className="utilidad ampliar" title="Toggle sidebar" aria-label="Toggle sidebar" aria-pressed={amplio} onClick={() => ampliar(!amplio)}>{amplio ? <FiMinimize /> : <FiMaximize />}</button>
+        <div className="identidad"><strong>{cuenta.nombre}</strong><span>{esAdmin ? 'Administrator' : 'User'}</span></div>
+        <button className="utilidad salir" onClick={salir} title="Sign out" aria-label="Sign out"><FiLogOut /></button>
       </header>
       <main>{aviso && <p role="alert">{aviso}</p>}<Outlet /></main>
     </div>

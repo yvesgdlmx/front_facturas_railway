@@ -1,3 +1,4 @@
+import { formatoFecha } from '../formatoFecha.js';
 import { formatoImporte } from '../formatoImporte';
 import { propiedadesResultados } from '../propiedades';
 import Filtros from '../Filtros';
@@ -32,7 +33,7 @@ const TablaFacturasPorDia = ({
         <div className="tabla"><table>
           <thead>
             <tr>
-              <th scope="col">Fecha</th>
+              <th scope="col">Date</th>
               <th scope="col">Coatings Total</th>
               <th scope="col">Tint Total</th>
               <th scope="col">Lens Total</th>
@@ -49,7 +50,7 @@ const TablaFacturasPorDia = ({
                 return (
                   <tr
                     key={indice}>
-                    <td>{registro.fecha}</td>
+                    <td>{formatoFecha(registro.fecha)}</td>
                     <td>{formatoImporte(coatingsTotal)}</td>
                     <td>{formatoImporte(tintTotal)}</td>
                     <td>{formatoImporte(lensTotal)}</td>
@@ -60,7 +61,7 @@ const TablaFacturasPorDia = ({
             ) : (
               <tr>
                 <td colSpan="5" className="py-4 text-gray-500">
-                  {fallo ? "Datos no disponibles" : textoBusqueda ? "Sin coincidencias" : "Sin registros para este período"}
+                  {fallo ? "Data unavailable" : textoBusqueda ? "No matches" : "No records for this period"}
                 </td>
               </tr>
             )}
@@ -69,14 +70,14 @@ const TablaFacturasPorDia = ({
       )}
       {totalPaginas > 0 && <div className="mt-4 flex items-center justify-between">
         <div className="text-sm text-gray-600">
-          Mostrando{" "}
+          Showing{" "}
           {registrosActuales.length > 0
             ? `${indicePrimerRegistro + 1} - ${Math.min(
                 indiceUltimoRegistro,
                 totalRegistros
               )}`
             : "0"}{" "}
-          de {totalRegistros} registros
+          of {totalRegistros} records
         </div>
         <div className="flex items-center space-x-1">
           <button
@@ -88,7 +89,7 @@ const TablaFacturasPorDia = ({
                 : "hover:bg-blue-500 hover:text-white"
             }`}
           >
-            Atrás
+            Back
           </button>
           {Array.from({ length: totalPaginas }, (_, idx) => (
             <button
@@ -112,7 +113,7 @@ const TablaFacturasPorDia = ({
                 : "hover:bg-blue-500 hover:text-white"
             }`}
           >
-            Siguiente
+            Next
           </button>
         </div>
       </div>}

@@ -24,7 +24,7 @@ const InkResumenMensual = () => {
         const { data } = await clienteAxios('/orders/resumen-mensual/' + ano, { signal: control.signal });
         if (control.signal.aborted) return;
         const resumen = resumirMeses(data);
-        const conDatos = resumen.filter(m => m.estado !== 'Sin datos');
+        const conDatos = resumen.filter(m => m.estado !== 'No data');
         setMeses(resumen);
         seleccionar(conDatos.at(-1)?.mes ?? 1);
         setEstado(conDatos.length ? 'listo' : 'vacio');
@@ -38,7 +38,7 @@ const InkResumenMensual = () => {
 
   const anual = acumular(meses);
   const mes = meses[seleccionado - 1];
-  const filas = meses.filter(m => m.estado !== 'Sin datos');
+  const filas = meses.filter(m => m.estado !== 'No data');
   const valores = meses.map(m => m.neto ?? 0);
   const minimo = Math.min(0, ...valores);
   const maximo = Math.max(0, ...valores);
@@ -52,66 +52,66 @@ const InkResumenMensual = () => {
   return (
     <div className="reporte mensual">
       <div className="encabezado">
-        <h1>Resumen mensual</h1>
-        <label className="periodo"><FiCalendar />Año
+        <h1>Monthly summary</h1>
+        <label className="periodo"><FiCalendar />Year
           <select value={ano} onChange={e => setAno(Number(e.target.value))}>
             {anos.map(a => <option key={a}>{a}</option>)}
           </select>
         </label>
       </div>
-      {estado === 'cargando' && <p role="status">Cargando el resumen de {ano}…</p>}
-      {estado === 'fallo' && <p role="alert">No se pudo consultar el año. <button onClick={() => reintentar(n => n + 1)}>Reintentar</button></p>}
-      {estado === 'vacio' && <p className="mermas-vacio" role="status">Sin registros de cobros ni mermas en {ano}.</p>}
+      {estado === 'cargando' && <p role="status">Loading summary for {ano}…</p>}
+      {estado === 'fallo' && <p role="alert">Unable to load data for this year. <button onClick={() => reintentar(n => n + 1)}>Retry</button></p>}
+      {estado === 'vacio' && <p className="mermas-vacio" role="status">No payment or breakage records for {ano}.</p>}
       {estado === 'listo' && <>
-        <section className="totales" aria-label="Acumulado de meses completos">
-          <article><strong>{importe(anual.bruto)}</strong><span>Cobrado antes de merma</span></article>
-          <article><strong className="descuento">{importe(anual.merma)}</strong><span>Breakage · Merma ajustada</span></article>
-          <article><strong>{importe(anual.neto)}</strong><span>Neto acumulado</span></article>
+        <section className="totales" aria-label="Totals for complete months">
+          <article><strong>{importe(anual.bruto)}</strong><span>Payments before breakage</span></article>
+          <article><strong className="descuento">{importe(anual.merma)}</strong><span>Adjusted breakage</span></article>
+          <article><strong>{importe(anual.neto)}</strong><span>Net total</span></article>
         </section>
-        <p className="alcance">El acumulado incluye {anual.completos} de {filas.length} meses con registros. Solo se suman meses con cobros y merma disponibles.</p>
+        <p className="alcance">Totals include {anual.completos} of {filas.length} months with records. Only months with both payment and breakage data are included.</p>
         <div className="vista-mensual">
           <section className="tendencia">
-            <h2>Neto por mes</h2>
-            <p>Selecciona un mes para consultar sus importes.</p>
+            <h2>Monthly net</h2>
+            <p>Select a month to view its breakdown.</p>
             <div className="barras">
               {meses.map(m => (
                 <button key={m.mes} aria-pressed={m.mes === seleccionado}
-                  disabled={m.estado === 'Sin datos'} onClick={() => seleccionar(m.mes)}
+                  disabled={m.estado === 'No data'} onClick={() => seleccionar(m.mes)}
                   title={m.nombre + ' · ' + (m.estado || importe(m.neto))}
                   aria-label={m.nombre + ' ' + (m.estado || importe(m.neto))}>
                   <span className="eje">
                     <i style={{ bottom: posicion(0) }} />
                     {m.neto !== null ? <b className={m.neto < 0 ? 'negativo' : ''}
                       style={{bottom: posicion(Math.min(0, m.neto)), height: Math.abs(m.neto) / escala * 100 + '%'}} />
-                      : m.estado !== 'Sin datos' && <em style={{ bottom: posicion(0) }} />}
+                      : m.estado !== 'No data' && <em style={{ bottom: posicion(0) }} />}
                   </span>
                   {m.nombre.slice(0, 3)}
                 </button>
               ))}
             </div>
-            <div className="leyenda"><span>Neto</span>{minimo < 0 && <span>Negativo</span>}
-              {filas.length > anual.completos && <span className="incompleto">Pendiente</span>}
+            <div className="leyenda"><span>Net</span>{minimo < 0 && <span>Negative</span>}
+              {filas.length > anual.completos && <span className="incompleto">Pending</span>}
             </div>
           </section>
           <section ref={detalle} className="ficha-mes" aria-live="polite">
             <div className="encabezado">
               <h2>{mes.nombre} {ano}</h2>
-              {mes.bruto !== null && <Link to="/" state={{ mes: String(mes.mes).padStart(2,'0'), ano }}>Ver cobrados <FiArrowUpRight /></Link>}
+              {mes.bruto !== null && <Link to="/" state={{ mes: String(mes.mes).padStart(2,'0'), ano }}>View paid invoices <FiArrowUpRight /></Link>}
             </div>
             <table>
-              <thead><tr><th>Concepto</th><th>Importe</th></tr></thead>
+              <thead><tr><th>Item</th><th>Amount</th></tr></thead>
               <tbody>
                 {conceptos.map(([clave, nombre]) => (
                   <tr key={clave}><th>{nombre}</th><td>{importe(mes[clave])}</td></tr>
                 ))}
                 <tr className="descuento"><th>Breakage</th><td>{importe(mes.merma)}</td></tr>
               </tbody>
-              <tfoot><tr><th>Total neto</th><td>{mes.estado || importe(mes.neto)}</td></tr></tfoot>
+              <tfoot><tr><th>Net total</th><td>{mes.estado || importe(mes.neto)}</td></tr></tfoot>
             </table>
-            <p>Breakage corresponde al total ajustado de Mermas.</p>
+            <p>Breakage is the adjusted total from the Breakage report.</p>
           </section>
         </div>
-        <div className="encabezado"><h2>Comparativo de {ano}</h2><p>Total neto = Lens + Coatings + Click Fee + Tint − Breakage</p></div>
+        <div className="encabezado"><h2>Monthly comparison for {ano}</h2><p>Net total = Lens + Coatings + Click Fee + Tint − Breakage</p></div>
         <TablaResumenMensual meses={filas} seleccionado={seleccionado} elegir={abrirMes} />
       </>}
     </div>

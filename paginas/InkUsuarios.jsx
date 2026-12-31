@@ -17,7 +17,7 @@ const InkUsuarios = ({ idActual }) => {
     setError('');
     clienteAxios.get('/usuarios', { signal: control.signal })
       .then(({ data }) => setUsuarios(data))
-      .catch(() => { if (!control.signal.aborted) setError('No se pudieron cargar los usuarios.'); })
+      .catch(() => { if (!control.signal.aborted) setError('Unable to load users.'); })
       .finally(() => { if (!control.signal.aborted) setCargando(false); });
     return () => control.abort();
   }, [intento]);
@@ -32,7 +32,7 @@ const InkUsuarios = ({ idActual }) => {
       informar(aviso);
       reintentar(n => n + 1);
     } catch (err) {
-      setError(err.response?.data?.message || 'No se pudo completar la operación.');
+      setError(err.response?.data?.message || 'Unable to complete the operation.');
     } finally {
       guardar(false);
     }
@@ -45,37 +45,37 @@ const InkUsuarios = ({ idActual }) => {
     modificar(async () => {
       await clienteAxios.post('/usuarios', datos);
       formulario.reset();
-    }, 'Cuenta creada. El usuario ya puede iniciar sesión.');
+    }, 'Account created. The user can now sign in.');
   };
 
   const cambiarEstado = cuenta => {
-    if (cuenta.activo && !window.confirm('¿Desactivar a ' + cuenta.correo + ' y cerrar su sesión?')) return;
+    if (cuenta.activo && !window.confirm('Deactivate ' + cuenta.correo + ' and sign them out?')) return;
     modificar(() => clienteAxios.patch('/usuarios/' + cuenta.id + '/estado', { activo: !cuenta.activo }),
-      cuenta.activo ? 'Cuenta desactivada.' : 'Cuenta activada.');
+      cuenta.activo ? 'Account deactivated.' : 'Account activated.');
   };
 
   return (
     <section className="reporte">
-      <div className="encabezado"><h1>Usuarios</h1></div>
-      {error && <div role="alert">{error} <button onClick={() => reintentar(n => n + 1)}>Actualizar lista</button></div>}
+      <div className="encabezado"><h1>Users</h1></div>
+      {error && <div role="alert">{error} <button onClick={() => reintentar(n => n + 1)}>Refresh list</button></div>}
       {mensaje && <p role="status" className="aviso-cuenta">{mensaje}</p>}
       <div className="gestion-usuarios">
         <form className="alta-usuario" onSubmit={registrar} autoComplete="off">
-          <h2>Nueva cuenta</h2>
-          <label className="campo-acceso">Nombre<input name="nombre" required maxLength={100} placeholder="Nombre completo" /></label>
-          <label className="campo-acceso">Correo electrónico<input name="correo" type="email" required maxLength={254}
-            autoCapitalize="none" placeholder="nombre@empresa.com" /></label>
-          <CampoClave nueva etiqueta="Contraseña" />
-          <button className="primario-acceso" disabled={guardando}><FiUserPlus />Crear usuario</button>
+          <h2>New account</h2>
+          <label className="campo-acceso">Name<input name="nombre" required maxLength={100} placeholder="Full name" /></label>
+          <label className="campo-acceso">Email address<input name="correo" type="email" required maxLength={254}
+            autoCapitalize="none" placeholder="name@company.com" /></label>
+          <CampoClave nueva etiqueta="Password" />
+          <button className="primario-acceso" disabled={guardando}><FiUserPlus />Create user</button>
         </form>
         <section className="cuentas">
-          <h2>Cuentas registradas</h2>
-          {cargando ? <p>Cargando…</p> : usuarios.map(cuenta => (
+          <h2>Registered accounts</h2>
+          {cargando ? <p>Loading…</p> : usuarios.map(cuenta => (
             <div className="fila-cuenta" key={cuenta.id}>
-              <div><strong>{cuenta.nombre}</strong><p>{cuenta.correo} · {cuenta.rol === 'admin' ? 'Administrador' : 'Usuario'}</p></div>
-              <span>{cuenta.activo ? 'Activo' : 'Inactivo'}</span>
-              {cuenta.id === idActual ? <span>Tu cuenta</span> :
-                <button disabled={guardando} onClick={() => cambiarEstado(cuenta)}>{cuenta.activo ? 'Desactivar' : 'Activar'}</button>}
+              <div><strong>{cuenta.nombre}</strong><p>{cuenta.correo} · {cuenta.rol === 'admin' ? 'Administrator' : 'User'}</p></div>
+              <span>{cuenta.activo ? 'Active' : 'Inactive'}</span>
+              {cuenta.id === idActual ? <span>Your account</span> :
+                <button disabled={guardando} onClick={() => cambiarEstado(cuenta)}>{cuenta.activo ? 'Deactivate' : 'Activate'}</button>}
             </div>
           ))}
         </section>

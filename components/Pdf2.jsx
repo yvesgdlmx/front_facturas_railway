@@ -139,7 +139,7 @@ const crearPdf2 = data => {
 
   // Obtener la fecha formateada (YYYY-MM)
   const formattedDate = data.length > 0
-    ? format(parseISO(data[0].fecha), 'yyyy-MM', { locale: enUS })
+    ? format(parseISO(data[0].fecha), 'MMM yyyy', { locale: enUS })
     : '';
 
   // Obtener el texto resumen con mes y año
@@ -168,7 +168,7 @@ const crearPdf2 = data => {
           <View style={styles.table}>
             <View style={styles.tableRow}>
               <View style={styles.tableColHeader}>
-                <Text style={styles.tableCellHeader}>Fecha</Text>
+                <Text style={styles.tableCellHeader}>Date</Text>
               </View>
               <View style={styles.tableColHeader}>
                 <Text style={styles.tableCellHeader}>Coatings Totals</Text>

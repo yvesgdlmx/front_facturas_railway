@@ -32,7 +32,7 @@ const TablaConsumoMaterial = ({
       botones.push(
         <button
           key="first"
-          aria-label="Primera página"
+          aria-label="First page"
           onClick={() => paginar(1)}
           className="px-3 py-1 border border-gray-300 rounded text-sm transition duration-500 hover:bg-blue-500 hover:text-white"
         >
@@ -44,7 +44,7 @@ const TablaConsumoMaterial = ({
     botones.push(
       <button
         key="prev"
-          aria-label="Página anterior"
+          aria-label="Previous page"
         onClick={() => paginar(paginaActual - 1)}
         className={`px-3 py-1 border border-gray-300 rounded text-sm transition duration-500 ${
           paginaActual === 1 ? "opacity-50 cursor-not-allowed" : "hover:bg-blue-500 hover:text-white"
@@ -86,7 +86,7 @@ const TablaConsumoMaterial = ({
     botones.push(
       <button
         key="next"
-          aria-label="Página siguiente"
+          aria-label="Next page"
         onClick={() => paginar(paginaActual + 1)}
         className={`px-3 py-1 border border-gray-300 rounded text-sm transition duration-500 ${
           paginaActual >= totalPaginas ? "opacity-50 cursor-not-allowed" : "hover:bg-blue-500 hover:text-white"
@@ -101,7 +101,7 @@ const TablaConsumoMaterial = ({
       botones.push(
         <button
           key="last"
-          aria-label="Última página"
+          aria-label="Last page"
           onClick={() => paginar(totalPaginas)}
           className="px-3 py-1 border border-gray-300 rounded text-sm transition duration-500 hover:bg-blue-500 hover:text-white"
         >
@@ -124,13 +124,13 @@ const TablaConsumoMaterial = ({
           <thead className="bg-blue-500 text-white">
             <tr>
               <th className="px-4 py-2 border-b border-gray-200 text-center">Material</th>
-              <th className="px-4 py-2 border-b border-gray-200 text-center">Capa</th>
+              <th className="px-4 py-2 border-b border-gray-200 text-center">Coating</th>
               <th className="px-4 py-2 border-b border-gray-200 text-center">SKU</th>
               <th className="px-4 py-2 border-b border-gray-200 text-center">Base</th>
-              <th className="px-4 py-2 border-b border-gray-200 text-center">Tipo</th>
-              <th className="px-4 py-2 border-b border-gray-200 text-center">Cantidad</th>
-              <th className="px-4 py-2 border-b border-gray-200 text-center">Costo</th>
-              <th className="px-4 py-2 border-b border-gray-200 text-center">Fecha</th>
+              <th className="px-4 py-2 border-b border-gray-200 text-center">Type</th>
+              <th className="px-4 py-2 border-b border-gray-200 text-center">Quantity</th>
+              <th className="px-4 py-2 border-b border-gray-200 text-center">Cost</th>
+              <th className="px-4 py-2 border-b border-gray-200 text-center">Date</th>
             </tr>
           </thead>
           <tbody className="text-center text-gray-600">
@@ -139,7 +139,7 @@ const TablaConsumoMaterial = ({
                 const cantidad = parseFloat(registro.Cantidad || 0);
                 const costo = parseFloat(registro.Costo || 0);
                 const base = parseFloat(registro.Base || 0);
-                const fecha = new Date(registro.Fecha).toLocaleDateString();
+                const fecha = new Date(registro.Fecha).toLocaleDateString('en-US');
                 return (
                   <tr key={registro.id} className="odd:bg-blue-50 even:bg-white hover:bg-blue-100">
                     <td className="px-4 py-2 border-b border-gray-100">{registro.Material || 'N/A'}</td>
@@ -155,7 +155,7 @@ const TablaConsumoMaterial = ({
               })
             ) : (
               <tr>
-                <td colSpan="8" className="py-4 text-gray-500">{fallo ? "Datos no disponibles" : textoBusqueda ? "Sin coincidencias" : "Sin registros para este período"}</td>
+                <td colSpan="8" className="py-4 text-gray-500">{fallo ? "Data unavailable" : textoBusqueda ? "No matches" : "No records for this period"}</td>
               </tr>
             )}
           </tbody>
@@ -164,7 +164,7 @@ const TablaConsumoMaterial = ({
       {/* Información y paginación */}
       {totalPaginas > 0 && <div className="mt-4 flex items-center justify-between">
         <div className="text-sm text-gray-600">
-          Mostrando {registrosActuales.length > 0 ? `${indicePrimerRegistro + 1} - ${Math.min(indiceUltimoRegistro, totalRegistros)}` : "0"} de {totalRegistros} registros
+          Showing {registrosActuales.length > 0 ? `${indicePrimerRegistro + 1} - ${Math.min(indiceUltimoRegistro, totalRegistros)}` : "0"} of {totalRegistros} records
         </div>
         <div className="flex items-center space-x-1 text-gray-500">
           {generarBotonesPaginacion()}

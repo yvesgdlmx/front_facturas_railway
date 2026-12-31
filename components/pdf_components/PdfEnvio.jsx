@@ -1,47 +1,72 @@
 import PropTypes from 'prop-types';
 import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer';
 
-const estilos = StyleSheet.create({
-  pagina: { padding: 40, paddingBottom: 55, fontSize: 11, color: '#25385f' },
-  titulo: { fontSize: 21, fontFamily: 'Helvetica-Bold', marginBottom: 12 },
-  guia: { marginTop: 12, marginBottom: 12, padding: 10, backgroundColor: '#eef3fc' },
-  fila: { flexDirection: 'row', borderBottomWidth: 1, borderColor: '#e3e9f1', padding: 7 },
-  pie: { position: 'absolute', bottom: 22, right: 40, fontSize: 9 }
+const fecha = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/Mexico_City', month: '2-digit', day: '2-digit', year: 'numeric'
 });
 
-const PdfEnvio = ({ envio }) => (
-  <Document>
-    <Page size="LETTER" style={estilos.pagina}>
-      <Text style={estilos.titulo}>SATX LAB · Envío #{envio.id}</Text>
-      <Text>Total de trabajos: {envio.cantidad}   |   {new Date(envio.fecha_envio).toLocaleString('es-MX')}</Text>
-      <Text style={{marginTop: 7}}>Operador: {envio.operador.nombre}</Text>
-      {envio.secciones.map(seccion => (
-        <View key={seccion.tipo}>
-          <View wrap={false} minPresenceAhead={seccion.cantidad ? 45 : 0}>
-            <View style={estilos.guia}>
-              <Text style={{ fontFamily: 'Helvetica-Bold' }}>{seccion.nombre}   |   Trabajos: {seccion.cantidad}</Text>
-              <Text style={{ marginTop: 5 }}>{seccion.guia ? 'Guía: ' + seccion.guia.match(/.{1,42}/g).join('\n') : 'Sin trabajos · Sin guía'}</Text>
-            </View>
-            {seccion.cantidad > 0 && <View style={[estilos.fila, { fontFamily: 'Helvetica-Bold' }]}>
-              <Text style={{width:'10%'}}>#</Text><Text style={{width:'55%'}}>Trabajo</Text><Text>Fecha de escaneo</Text>
-            </View>}
+const estilos = StyleSheet.create({
+  pagina: { padding: 40, paddingBottom: 76, fontSize: 11, color: '#1b2944' },
+  encabezado: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12 },
+  etiqueta: { fontSize: 10, fontFamily: 'Helvetica-Bold', color: '#10665e' },
+  titulo: { fontSize: 24, fontFamily: 'Helvetica-Bold', marginTop: 5 },
+  datos: { flexDirection: 'row', color: '#425570' },
+  seccion: { marginTop: 16, borderRadius: 5, padding: 10, paddingHorizontal: 12, backgroundColor: '#eef2f8' },
+  categoria: { flexDirection: 'row', justifyContent: 'space-between', fontFamily: 'Helvetica-Bold', fontSize: 12 },
+  guia: { fontFamily: 'Courier', fontSize: 10, marginTop: 5 },
+  fila: { flexDirection: 'row', height: 26, alignItems: 'center', fontFamily: 'Courier-Bold', fontSize: 10 },
+  pie: { position: 'absolute', bottom: 48, right: 40, fontSize: 9, color: '#64748b' }
+});
+
+const listaTrabajos = ({ tipo, nombre, guia, cantidad, trabajos }) => {
+  const columnas = trabajos.some(item => item.trabajo.length > 18) ? 1 : 4;
+  const filas = [];
+  for (let i = 0; i < trabajos.length; i += columnas) {
+    filas.push(
+      <View key={i} wrap={false} style={[estilos.fila, (i / columnas) % 2 ? { backgroundColor: '#f6f8fb' } : {}]}>
+        {trabajos.slice(i, i + columnas).map(item => (
+          <Text key={item.id} style={{ width: 100 / columnas + '%', paddingLeft: 12 }}>{item.trabajo}</Text>
+        ))}
+      </View>
+    );
+  }
+  return (
+    <View key={tipo}>
+      <View wrap={false}>
+        <View style={[estilos.seccion, tipo === 'TMEC' ? { backgroundColor: '#eaf5f2' } : {}]}>
+          <View style={[estilos.categoria, tipo === 'TMEC' ? { color: '#10665e' } : {}]}>
+            <Text>{nombre}</Text><Text>Jobs: {cantidad}</Text>
           </View>
-          {seccion.trabajos.map((item, i) => (
-            <View wrap={false} style={estilos.fila} key={item.id}>
-              <Text style={{width:'10%'}}>{i + 1}</Text>
-              <Text style={{width:'55%'}}>{item.trabajo.match(/.{1,40}/g).join('\n')}</Text>
-              <Text>{new Date(item.fecha_escaneo).toLocaleString('es-MX')}</Text>
-            </View>
-          ))}
+          <Text style={estilos.guia}>{guia ? 'Tracking number: ' + guia.match(/.{1,60}/g).join('\n') : 'No jobs · No tracking number'}</Text>
         </View>
-      ))}
-      <Text fixed style={estilos.pie} render={({ pageNumber, totalPages }) => 'Envío #' + envio.id + '   ·   ' + pageNumber + ' / ' + totalPages} />
+        {filas[0]}
+      </View>
+      {filas.slice(1)}
+    </View>
+  );
+};
+
+const PdfEnvio = ({ envio }) => (
+  <Document title="SHIPPING">
+    <Page size="LETTER" style={estilos.pagina}>
+      <View style={estilos.encabezado}>
+        <View><Text style={estilos.etiqueta}>SATX LAB</Text><Text style={estilos.titulo}>SHIPPING</Text></View>
+        <View style={{ textAlign: 'right' }}>
+          <Text style={estilos.etiqueta}>TOTAL JOBS</Text><Text style={estilos.titulo}>{envio.cantidad}</Text>
+        </View>
+      </View>
+      <View style={estilos.datos}>
+        <Text style={{ width: 165 }}>Ship date: {fecha.format(new Date(envio.fecha_envio))}</Text>
+        <Text style={{ flex: 1 }}>Operator: {envio.operador.nombre}</Text>
+      </View>
+      {envio.secciones.map(listaTrabajos)}
+      <Text fixed style={estilos.pie} render={({ pageNumber }) => 'Page ' + pageNumber} />
     </Page>
   </Document>
 );
 PdfEnvio.propTypes = {
   envio: PropTypes.shape({
-    id: PropTypes.number, cantidad: PropTypes.number, fecha_envio: PropTypes.string,
+    cantidad: PropTypes.number, fecha_envio: PropTypes.string,
     secciones: PropTypes.array, operador: PropTypes.shape({ nombre: PropTypes.string })
   }).isRequired
 };

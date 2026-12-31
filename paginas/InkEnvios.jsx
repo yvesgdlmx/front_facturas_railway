@@ -43,7 +43,7 @@ const InkEnvios = () => {
       } catch {
         if (control.signal.aborted) return;
         setCharolas({});
-        setAviso({ error: true, texto: 'No se pudieron cargar las charolas. Pulsa Actualizar.' });
+        setAviso({ error: true, texto: 'Unable to load the boxes. Select Refresh.' });
       } finally {
         if (!control.signal.aborted) setCargando(false);
       }
@@ -97,16 +97,16 @@ const InkEnvios = () => {
             tipo: lectura.tipo, trabajo: lectura.codigo, id, revision
           });
           siguiente = { ...actual, tipo: lectura.tipo, id: data.id, revision: data.revision, trabajos: [...trabajos, data.detalle] };
-          notificar('Trabajo ' + lectura.codigo + ' agregado a ' + categorias[lectura.tipo] + '.');
+          notificar('Job ' + lectura.codigo + ' added to ' + categorias[lectura.tipo] + '.');
         } else if (lectura.accion === 'retirar') {
           const { data } = await clienteAxios.delete(ruta + '/trabajos/' + lectura.codigo, { data: { revision } });
           siguiente = { ...actual, revision: data.revision, trabajos: trabajos.filter(t => t.trabajo !== lectura.codigo) };
-          notificar('Trabajo ' + lectura.codigo + ' retirado.');
+          notificar('Job ' + lectura.codigo + ' removed.');
         } else if (lectura.accion === 'guia') {
           const { data } = await clienteAxios.put(ruta + '/guia', { guia: lectura.codigo, revision });
           siguiente = { ...actual, ...data };
           setCapturaGuia(false);
-          notificar(data.guia ? 'Guía asignada. Revisa la lista antes de guardar.' : 'Guía retirada.');
+          notificar(data.guia ? 'Tracking number assigned. Review the jobs before saving.' : 'Tracking number removed.');
         } else {
           const charolas = {};
           for (const [tipo, caja] of Object.entries(datos.current)) {
@@ -117,15 +117,15 @@ const InkEnvios = () => {
             [tipo, caja.trabajos.length ? vacia : caja]));
           setActiva('');
           setCapturaGuia(false);
-          notificar('Envío #' + data.id + ' guardado · Total de trabajos: ' + data.cantidad);
+          notificar('Shipment #' + data.id + ' saved · Total jobs: ' + data.cantidad);
         }
         if (siguiente) datos.current = { ...datos.current, [lectura.tipo]: siguiente };
         setCharolas(datos.current);
       } catch (error) {
         const sinProcesar = cola.current.map(item => item.codigo).join(', ');
         cola.current = [];
-        const mensaje = error.response?.data?.message || 'No se pudo confirmar la operación. Actualiza las charolas.';
-        notificar(mensaje + (sinProcesar ? ' Vuelve a escanear los códigos pendientes: ' + sinProcesar : ''), true);
+        const mensaje = error.response?.data?.message || 'Unable to confirm the action. Refresh the boxes.';
+        notificar(mensaje + (sinProcesar ? ' Scan these pending codes again: ' + sinProcesar : ''), true);
       }
       setPendientes(cola.current.length);
     }
@@ -133,11 +133,11 @@ const InkEnvios = () => {
     setBloqueado(false);
   };
 
-  const estado = !total ? 'Agrega trabajos a una o ambas cajas.' :
-    faltantes.length ? 'Guía pendiente en ' + faltantes.join(' y ') :
-      cajas.some(caja => !caja.trabajos.length) ? 'La caja vacía se incluirá sin guía.' : 'Ambas guías están listas.';
+  const estado = !total ? 'Add jobs to one or both boxes.' :
+    faltantes.length ? 'Tracking number needed for ' + faltantes.join(' and ') :
+      cajas.some(caja => !caja.trabajos.length) ? 'The empty box will be included without a tracking number.' : 'Both tracking numbers are ready.';
   const guardar = () => {
-    if (!listo) return notificar(ocupada ? 'Espera a que terminen las lecturas.' : estado, true);
+    if (!listo) return notificar(ocupada ? 'Wait for all scans to finish.' : estado, true);
     registrar(null, 'guardar');
   };
 
@@ -155,58 +155,58 @@ const InkEnvios = () => {
       elegir(comando === 'TMEC' ? 'TMEC' : 'NO_TMEC');
       return;
     }
-    if (!capturaGuia && comando === 'GUARDAR') return guardar();
-    if (!activa) return notificar('Selecciona T-MEC o NO T-MEC antes de escanear.', true);
+    if (!capturaGuia && ['SAVE', 'GUARDAR'].includes(comando)) return guardar();
+    if (!activa) return notificar('Select T-MEC or NO T-MEC before scanning.', true);
     const actual = charolas[activa];
     if (capturaGuia) {
       registrar(activa, 'guia', codigo);
     } else if (actual.guia) {
-      notificar('Ya hay una guía. Guarda el envío o quita la guía para agregar trabajos.', true);
-    } else if (comando === 'GUIA' && (actual.trabajos.length || ocupada)) {
+      notificar('This box has a tracking number. Save the shipment or remove the tracking number to add jobs.', true);
+    } else if (['TRACKING', 'GUIA'].includes(comando) && (actual.trabajos.length || ocupada)) {
       elegir(activa, true);
     } else if (/^\d{1,50}$/.test(codigo)) {
       registrar(activa, 'trabajo', codigo);
     } else {
-      notificar('Se espera un trabajo numérico. Para una guía, selecciona Escanear guía.', true);
+      notificar('Enter a numeric job number. To scan a tracking number, select Scan tracking number.', true);
     }
     entrada.current.focus();
   };
 
   const retirar = (tipo, trabajo) => {
-    if (window.confirm('¿Retirar ' + (trabajo ? 'el trabajo ' + trabajo : 'la guía') + ' de ' + categorias[tipo] + '?')) {
+    if (window.confirm('Remove ' + (trabajo ? 'job ' + trabajo : 'the tracking number') + ' from ' + categorias[tipo] + '?')) {
       elegir(tipo);
       registrar(tipo, trabajo ? 'retirar' : 'guia', trabajo);
     }
   };
 
   const lista = charolas[activa];
-  const indicacion = !activa ? 'Elige una charola' : capturaGuia ? 'Escanea la guía' :
-    lista?.guia ? 'Guía asignada' : 'Escanea un trabajo';
+  const indicacion = !activa ? 'Select a box' : capturaGuia ? 'Scan the tracking number' :
+    lista?.guia ? 'Tracking number assigned' : 'Scan a job';
   return (
     <div className="reporte envios">
       <div className="encabezado">
-        <h1>Preparar envío</h1>
-        <Link to="/envios/historial"><FiArchive />Historial de envíos</Link>
+        <h1>Prepare shipment</h1>
+        <Link to="/envios/historial"><FiArchive />Shipment history</Link>
       </div>
       <form className="lector" onSubmit={leer}>
         <label htmlFor="codigo">{indicacion} {activa && '· ' + categorias[activa]}</label>
         <div>
           <PiBarcode />
           <input id="codigo" ref={entrada} autoComplete="off" disabled={!disponible} readOnly={bloqueado}
-            placeholder={capturaGuia ? 'Número de guía' : lista?.guia ? 'Cambia de caja o escanea GUARDAR' : 'Escanea o escribe el código y presiona Enter'}
+            placeholder={capturaGuia ? 'Tracking number' : lista?.guia ? 'Switch boxes or scan SAVE' : 'Scan or type a code and press Enter'}
             onKeyDown={e => { if (e.key === 'Enter' || (e.key === 'Tab' && e.currentTarget.value)) leer(e); }} />
           <button disabled={!disponible || bloqueado || !activa || !!lista?.guia || (ocupada && capturaGuia)}>
-            {capturaGuia ? 'Asignar guía' : 'Agregar'}
+            {capturaGuia ? 'Assign tracking number' : 'Add'}
           </button>
         </div>
       </form>
       <div className="estado-lector">
         <p role={aviso?.error ? 'alert' : 'status'}>
           {aviso?.error ? <FiAlertCircle /> : aviso && <FiCheckCircle />}
-          {cargando ? 'Recuperando charolas…' : ocupada ? 'Guardando lecturas…' : aviso?.texto || 'El avance se guarda automáticamente por usuario.'}
+          {cargando ? 'Loading boxes…' : ocupada ? 'Saving scans…' : aviso?.texto || 'Your progress is saved automatically to your account.'}
         </p>
         <button disabled={ocupada || cargando} onClick={() => { setCapturaGuia(false); recargar(n => n + 1); }}>
-          <FiRefreshCw />Actualizar
+          <FiRefreshCw />Refresh
         </button>
       </div>
       {disponible && <div className="charolas">
@@ -218,15 +218,15 @@ const InkEnvios = () => {
         ))}
       </div>}
       {disponible && <div className="cierre-envio">
-        <div><strong>Total del envío · {total} {total === 1 ? 'trabajo' : 'trabajos'}</strong>
+        <div><strong>Shipment total · {total} {total === 1 ? 'job' : 'jobs'}</strong>
           <p>{estado}</p>
         </div>
-        <button className="guardar-envio" disabled={!listo} onClick={guardar}><FiSend />Guardar envío</button>
+        <button className="guardar-envio" disabled={!listo} onClick={guardar}><FiSend />Save shipment</button>
       </div>}
       <details className="ayuda-lector">
-        <summary>Cómo usar el escáner USB</summary>
-        <p>Selecciona una charola y escanea cada trabajo con el cursor en el lector. Usa Enter o Tab al final de cada código.</p>
-        <p>También puedes escanear los comandos TMEC o NO-TMEC para elegir la charola, GUIA antes de cada guía y GUARDAR una sola vez para cerrar el envío completo. Espera la confirmación de cada paso.</p>
+        <summary>How to use the USB scanner</summary>
+        <p>Select a box and scan each job with the cursor in the input field. End each scan with Enter or Tab.</p>
+        <p>Scan TMEC or NO-TMEC to select a box. Scan TRACKING before each tracking number, then scan SAVE once to save the entire shipment. Wait for confirmation after each step.</p>
       </details>
     </div>
   );

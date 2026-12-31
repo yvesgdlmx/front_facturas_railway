@@ -44,8 +44,8 @@ const DescargaFacturas = ({ tipo, datos, archivo, texto, disponible }) => {
 
   return (
     <button type="button" className="descarga" disabled={!disponible || generando} onClick={descargar} aria-live="polite">
-      {generando ? <><FiLoader className="animate-spin" />Preparando PDF</> :
-        <><FiDownload />{fallo ? 'Error · Reintentar ' + texto : texto}</>}
+      {generando ? <><FiLoader className="animate-spin" />Preparing PDF</> :
+        <><FiDownload />{fallo ? 'Error · Retry ' + texto : texto}</>}
     </button>
   );
 };

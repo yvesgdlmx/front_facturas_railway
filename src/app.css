@@ -467,8 +467,8 @@ table :is(th,td) {text-align:center;vertical-align:middle}
   .guardar-envio {width:100%}
   .historial td b {display:inline;font-weight:600}
   .historial td:not(:first-child,:last-child) {grid-column:1/-1}
-  .historial td:nth-child(5)::before {content:"Trabajos · "}
-  .historial td:nth-child(6)::before {content:"Operador · "}
+  .historial td:nth-child(5)::before {content:"Jobs · "}
+  .historial td:nth-child(6)::before {content:"Operator · "}
   .historial td:last-child {grid-area:1/2}
 }
 

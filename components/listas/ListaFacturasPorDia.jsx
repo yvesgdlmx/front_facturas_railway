@@ -1,3 +1,4 @@
+import { formatoFecha } from '../formatoFecha.js';
 import { formatoImporte } from '../formatoImporte';
 import { propiedadesResultados } from '../propiedades';
 import Filtros from '../Filtros';
@@ -42,7 +43,7 @@ const ListaFacturasPorDia = ({
                   className="registro-movil"
                 >
                   {/* Encabezado: muestra la fecha */}
-                  <h2>{registro.fecha}</h2>
+                  <h2>{formatoFecha(registro.fecha)}</h2>
                   {/* Cuerpo del card distribuido en dos columnas */}
                   <div className="p-4 grid grid-cols-2 gap-4">
                     <div>
@@ -83,7 +84,7 @@ const ListaFacturasPorDia = ({
             })
           ) : (
             <div className="text-center text-gray-500 py-4">
-              {fallo ? "Datos no disponibles" : textoBusqueda ? "Sin coincidencias" : "Sin registros para este período"}
+              {fallo ? "Data unavailable" : textoBusqueda ? "No matches" : "No records for this period"}
             </div>
           )}
         </div>
@@ -91,7 +92,7 @@ const ListaFacturasPorDia = ({
       {/* Paginación */}
       {totalPaginas > 0 && <div className="mt-4 flex flex-col items-center">
         <div className="text-sm text-gray-600 mb-2">
-          Mostrando {registrosActuales.length > 0 ? `${indicePrimerRegistro + 1} - ${Math.min(indiceUltimoRegistro, totalRegistros)}` : "0"} de {totalRegistros} registros
+          Showing {registrosActuales.length > 0 ? `${indicePrimerRegistro + 1} - ${Math.min(indiceUltimoRegistro, totalRegistros)}` : "0"} of {totalRegistros} records
         </div>
         <div className="flex items-center space-x-2">
           <button
@@ -99,17 +100,17 @@ const ListaFacturasPorDia = ({
             disabled={paginaActual === 1}
             className={`px-3 py-1 border rounded text-sm ${paginaActual === 1 ? "opacity-50 cursor-not-allowed" : "hover:bg-blue-500 hover:text-white"}`}
           >
-            Atrás
+            Back
           </button>
           <span className="text-sm text-gray-600">
-            Página {paginaActual} de {totalPaginas}
+            Page {paginaActual} of {totalPaginas}
           </span>
           <button
             onClick={() => paginar(paginaActual + 1)}
             disabled={paginaActual >= totalPaginas}
             className={`px-3 py-1 border rounded text-sm ${paginaActual >= totalPaginas ? "opacity-50 cursor-not-allowed" : "hover:bg-blue-500 hover:text-white"}`}
           >
-            Siguiente
+            Next
           </button>
         </div>
       </div>}

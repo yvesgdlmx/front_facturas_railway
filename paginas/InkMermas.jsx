@@ -6,7 +6,7 @@ import Descarga from '../components/Descarga';
 import clienteAxios from '../config/clienteAxios';
 import PdfInkMermas from '../components/pdf_components/PdfInkMermas';
 
-const formato = new Intl.NumberFormat('es-MX', {
+const formato = new Intl.NumberFormat('en-US', {
   minimumFractionDigits: 2, maximumFractionDigits: 2
 });
 const importe = valor => (valor < 0 ? '−$' : '$') + formato.format(Math.abs(valor));
@@ -44,7 +44,7 @@ const InkMermas = () => {
     return () => control.abort();
   }, [mes, ano, intento]);
 
-  const nombre = new Date(ano, Number(mes) - 1, 1).toLocaleString('es-MX', {month:'long'});
+  const nombre = new Date(ano, Number(mes) - 1, 1).toLocaleString('en-US', {month:'long'});
   const selectedMonth = {value: mes, label: nombre.charAt(0).toUpperCase() + nombre.slice(1)};
   const sumaCost = parseFloat(registro?.suma_cost);
   const sumaCostMerm = parseFloat(registro?.suma_cost_merm);
@@ -54,10 +54,10 @@ const InkMermas = () => {
   const percentDiferencia = (diferencia / sumaCost) * 100;
   const total = calcularMerma(sumaCost, sumaCostMerm);
   const indicadores = [
-    ['Costo base', sumaCost],
-    ['Costo con merma', sumaCostMerm],
-    ['Diferencia', diferencia],
-    ['Total ajustado', total]
+    ['Base cost', sumaCost],
+    ['Cost including breakage', sumaCostMerm],
+    ['Difference', diferencia],
+    ['Adjusted total', total]
   ];
 
   // El arco parte de cero y amplía su escala para incluir el valor del período.
@@ -69,19 +69,19 @@ const InkMermas = () => {
   return (
     <div className="reporte mermas">
       <div className="encabezado">
-        <h1>Mermas</h1>
+        <h1>Breakage</h1>
         <Periodo mes={mes} ano={ano} onMesChange={e => setMes(e.target.value)}
           onAnoChange={e => setAno(e.target.value)} />
       </div>
-      {fallo && <p role="alert">No se pudo cargar el período. <button onClick={() => reintentar(n => n + 1)}>Volver a intentar</button></p>}
-      {cargando && <p role="status">Cargando mermas…</p>}
+      {fallo && <p role="alert">Unable to load data for this period. <button onClick={() => reintentar(n => n + 1)}>Try again</button></p>}
+      {cargando && <p role="status">Loading breakage data…</p>}
       {!cargando && !fallo && !disponible && (
         <p className="mermas-vacio" role="status">
-          {registro ? 'Faltan datos de costos' : 'No hay registros de mermas'} para {nombre} de {ano}.
+          {registro ? 'Missing cost data' : 'No breakage records'} for {nombre} {ano}.
         </p>
       )}
       {disponible && <>
-        <section className="totales" aria-label="Costos del período">
+        <section className="totales" aria-label="Costs for this period">
           {indicadores.map(([titulo, valor]) => (
             <article key={titulo}>
               <strong>{importe(valor)}</strong>
@@ -90,14 +90,14 @@ const InkMermas = () => {
           ))}
         </section>
         <div className="encabezado">
-          <h2>Desglose de mermas</h2>
+          <h2>Breakage breakdown</h2>
           <Descarga documento={
             <PdfInkMermas {...{ sumaCost, sumaCostMerm, fivePercent, diferencia, percentDiferencia, total, selectedMonth }} />
-          } archivo={`mermas_${ano}_${mes}.pdf`} disponible={disponible} texto="Descargar PDF" />
+          } archivo={`breakage_${ano}_${mes}.pdf`} disponible={disponible} texto="Download PDF" />
         </div>
         <div className="mermas-detalle">
           <section className="mermas-grafico">
-            <h3>Diferencia sobre el costo base</h3>
+            <h3>Difference as a percentage of base cost</h3>
             {Number.isFinite(percentDiferencia) ? <>
               <div className="mermas-arco">
                 <svg viewBox="0 0 240 125" aria-hidden="true">
@@ -109,19 +109,19 @@ const InkMermas = () => {
                 <strong>{porcentaje(percentDiferencia)}</strong>
                 <div><span>{minimo}%</span><span>{maximo}%</span></div>
               </div>
-              <p><i />Referencia del 5%</p>
-              <span className="mermas-estado">{puntos === 0 ? 'Igual a la referencia' :
-                `${formato.format(Math.abs(puntos))} puntos porcentuales ${puntos > 0 ? 'por encima' : 'por debajo'}`}</span>
-            </> : <p>El porcentaje no se puede calcular con un costo base de cero.</p>}
+              <p><i />5% benchmark</p>
+              <span className="mermas-estado">{puntos === 0 ? 'At benchmark' :
+                `${formato.format(Math.abs(puntos))} percentage points ${puntos > 0 ? 'above benchmark' : 'below benchmark'}`}</span>
+            </> : <p>The percentage cannot be calculated when the base cost is zero.</p>}
           </section>
           <table className="mermas-calculo">
-            <thead><tr><th>Concepto</th><th>Resultado</th></tr></thead>
+            <thead><tr><th>Item</th><th>Result</th></tr></thead>
             <tbody>
-              <tr><th><FiMinus />Diferencia<small>Costo con merma − costo base</small></th><td>{importe(diferencia)}</td></tr>
-              <tr><th><FiActivity />Variación<small>Diferencia ÷ costo base × 100</small></th><td>{porcentaje(percentDiferencia)}</td></tr>
-              <tr><th><FiPercent />Ajuste del 5%<small>Costo base × 0.05</small></th><td>{importe(fivePercent)}</td></tr>
+              <tr><th><FiMinus />Difference<small>Cost including breakage − base cost</small></th><td>{importe(diferencia)}</td></tr>
+              <tr><th><FiActivity />Change<small>Difference ÷ base cost × 100</small></th><td>{porcentaje(percentDiferencia)}</td></tr>
+              <tr><th><FiPercent />5% adjustment<small>Base cost × 0.05</small></th><td>{importe(fivePercent)}</td></tr>
             </tbody>
-            <tfoot><tr><th><FiDollarSign />Total ajustado<small>Diferencia − ajuste del 5%</small></th><td>{importe(total)}</td></tr></tfoot>
+            <tfoot><tr><th><FiDollarSign />Adjusted total<small>Difference − 5% adjustment</small></th><td>{importe(total)}</td></tr></tfoot>
           </table>
         </div>
       </>}

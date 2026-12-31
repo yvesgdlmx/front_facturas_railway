@@ -3,11 +3,11 @@ import { conceptos, importe } from '../resumenMensual';
 
 const TablaResumenMensual = ({ meses, seleccionado, elegir }) => (
   <div className="tabla comparativo">
-    <table aria-label="Comparativo de importes mensuales">
+    <table aria-label="Monthly comparison">
       <thead><tr>
-        <th scope="col">Mes</th>
+        <th scope="col">Month</th>
         {conceptos.map(([clave, nombre]) => <th scope="col" key={clave}>{nombre}</th>)}
-        <th scope="col">Breakage</th><th scope="col">Total neto</th>
+        <th scope="col">Breakage</th><th scope="col">Net total</th>
       </tr></thead>
       <tbody>
         {meses.map(m => (
